@@ -1,0 +1,3 @@
+hourly_88101_2021.zip zip_bytes=68868169 csv=hourly_88101_2021.csv csv_bytes=2382296212 rows=8620508
+hourly_88101_2022.zip zip_bytes=75836309 csv=hourly_88101_2022.csv csv_bytes=2626886093 rows=9505465
+hourly_88101_2023.zip zip_bytes=76998372 csv=hourly_88101_2023.csv csv_bytes=2625915829 rows=9350316

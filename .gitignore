@@ -1,0 +1,22 @@
+# Local reference files and notes
+/Course+Project+F26.pdf
+/Log #1 Group 21 Responsibilities and Deadlines.pdf
+/Shengyong_Zhangjoblist.md
+/slack.md
+
+# Virtual environment and test cache
+/.venv/
+/.pytest_cache/
+
+# Python bytecode and macOS metadata
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Large/unused PurpleAir files (repo uses data.npz)
+/data/PurpleAirSF-1H/data.npy
+/data/PurpleAirSF-1H/map.html
+
+# Archives (each file must stay under 100 MB)
+/data.zip
+*.zip
