@@ -32,25 +32,19 @@ The features cover humidity, temperature, pressure, particle counts and several 
 
 We still need to choose which PM2.5 feature, alt, atm or cf_1, to compare with EPA and record the reason for that choice.
 
-## 4. Time assumptions
+## 4. Time assumptions and current overlap check
 
-The source files have no timestamps. The code currently assumes the first record is **2021-10-01 00:00 UTC**, followed by hourly steps. With 13,633 records, the last timestamp is **2023-04-22 00:00 UTC**.
+The source files have no timestamps. The code assumes hourly steps from **2021-10-01 00:00 UTC** through **2023-04-22 00:00 UTC**, giving 13,633 positions. The dataset authors have not confirmed this origin or continuity.
 
-This assumption comes from an earlier correlation analysis against EPA site `06-075-0005`. The method and results below are retained from that analysis; it was not rerun during this edit.
+On 2026-11-13, the overlap was recomputed from the three official `data/epa/hourly_88101_2021_sf.zip` through `hourly_88101_2023_sf.zip` files, using their GMT date/time columns. They contain 24,952 source rows at site `06-075-0005`, parameter `88101`, POC `3`. Exactly **13,229 source timestamps** intersect the assumed PurpleAir timeline, from 2021-10-01 00:00 through 2023-04-22 00:00 UTC. This independently reproduces the timestamp count previously obtained from the archived extracted CSV.
 
-The analysis used `epa_sf_hourly_88101_2021-2023.csv`, now stored locally under `data/archive/epa_hourly/` and excluded from Git, with EPA timestamps from `Date GMT` and `Time GMT`. It selected the 12 nearest PurpleAir sensors, about 0.5 to 2 km from the EPA site, removed `pm2.5_atm` values outside 0 to 500, and calculated the hourly median across those sensors. This feature is at index 15. The default program uses the five 2022 daily ZIPs instead and does not depend on this historical archive.
+The initial preprocessing policy accepts finite nonnegative unqualified EPA concentrations. It yields **12,441 valid EPA hours** on the assumed PurpleAir timeline. Source negative measurements remain in raw-value columns and receive an invalid flag. With the default illustrative PurpleAir feature `pm2.5_atm` and closest sensor `147831`, **12,430 hours** have valid readings from both streams. The feature and sensor can be selected using `--feature` and `--sensor-id` when running `python code/main.py`.
 
-The series was split into 30-day blocks. For each block, the analysis tried offsets from -100 to +800 hours relative to 2021-10-01 00:00 and calculated Pearson correlation with EPA.
+A clock diagnostic used the hourly median of the twelve nearest PurpleAir sensors, with diagnostic concentrations restricted to 0–500 ug/m3, and compared EPA shifts from -8 to +8 hours. Positive shifts pair PurpleAir at time t with EPA at t plus the stated hours. Correlation was **0.7343 at zero shift**, **0.7270 at -1 hour**, and **0.7223 at +1 hour**. Zero shift was the maximum among the tested shifts. This supports retaining the assumed UTC origin provisionally. Correlation alone cannot establish the actual start, exclude missing source hours, or confirm the authors' time-label convention.
 
-The recorded best offset was 0 or -1 hour in all 19 blocks. Overall correlation was about 0.74 at zero offset, 0.73 at offsets of one hour in either direction, and 0.3 at offsets of seven to eight hours. The last block, indices 12960–13632, peaked at zero offset with a correlation of about 0.56. Correlations across blocks ranged from about 0.55 to 0.91.
+The current preprocessing functions keep hourly observations and also produce local-standard-day summaries. SF daily windows use the fixed UTC-08 offset present in the supplied source date/time pairs. The default completeness rule requires 24 valid hourly concentrations. For 2022, selecting site `06-075-0005`, POC `3`, duration `24-HR BLK AVG`, standard `PM25 24-hour 2012` and blank event type gives **361 reference dates**. Under the default illustrative sensor/feature and quality rules, **350 dates** have a complete PurpleAir mean and a valid EPA reference concentration. The project's derived AQI is labelled with Christina's 2024 breakpoint version. The reference file's AQI calculation basis still needs confirmation for historical AQI comparisons.
 
-These results support using a continuous hourly UTC timeline for now. They do not prove every timestamp is correct or reliably distinguish zero from -1 hour. The exact start, continuity and meaning of the hour labels still need confirmation from the authors or original time records.
-
-Under the current assumption, the first and last records are 568 days apart. The local series ends before the paper's reported end date of 2023-05-15. Using the paper's recorded 591 days at one record per hour gives a difference of 551 records. The earlier analysis suggested the difference was at the end, but correlation alone cannot rule out gaps or other timing issues.
-
-The historical overlap count of **13,229 hours**, between **2021-10-01 and 2023-04-22 UTC**, was calculated using the old EPA hourly subset, now archived at `data/archive/epa_hourly/epa_sf_hourly_88101_2021-2023.csv`. It depends on the assumed PurpleAir timestamps and is retained only as a record of that earlier hourly analysis. It does not describe overlap with the current five EPA 2022 daily ZIPs in `data/EPA2022/`.
-
-Overlap with the current daily datasets has not yet been calculated. That check requires aggregating PurpleAir to matching local calendar days and defining rules for missing observations and multiple EPA records per day. The historical hourly count must not be reused as the current daily overlap count.
+The assumed series ends before the paper's reported 2023-05-15 endpoint. Exact dates, continuity, PM2.5 feature selection and calibration remain open checks. Results from the current workflow retain `provisional_timestamps=True` in their DataFrame attributes.
 
 ## 5. Data quality
 

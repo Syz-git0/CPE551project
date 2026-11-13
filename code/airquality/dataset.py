@@ -1,4 +1,4 @@
-"""Load PurpleAir and legacy hourly EPA data into AirQualityDataset.
+"""Load PurpleAir and small hourly EPA subsets into AirQualityDataset.
 
 Input: NumPy, JSON and CSV files under data/.
 Output: readings, sensor details, UTC times and units. See docs/data_format.md.
@@ -251,11 +251,12 @@ class AirQualityDataset:
 
     @classmethod
     def from_epa_hourly_csv(cls, path: str | Path) -> AirQualityDataset:
-        """Read legacy hourly EPA PM2.5 data for parameter 88101.
+        """Read a small hourly EPA PM2.5 table for parameter 88101.
 
         Site IDs combine state, county and site codes. Times use Date GMT and Time GMT.
         Average records at the same site and hour. Missing hours stay as NaN.
-        Use read_epa_daily_zip for the current daily files instead.
+        Use read_epa_hourly_zip to filter national ZIPs before preprocessing.
+        Use read_epa_daily_zip for the separate daily files.
         """
         # Check the header before loading a potentially large file.
         header = pd.read_csv(path, dtype=str, nrows=0)
@@ -316,4 +317,4 @@ if __name__ == "__main__":
     data_folder = Path(__file__).resolve().parents[2] / "data"
     purpleair = AirQualityDataset.from_purpleair(data_folder / "PurpleAirSF-1H")
     print(purpleair)
-    print("Run python code/main.py to also load the five EPA 2022 daily ZIPs.")
+    print("Run python code/main.py to also load the eight EPA daily and hourly ZIPs.")

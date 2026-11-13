@@ -1,10 +1,10 @@
 # Data Format
 
-Shengyong Zhang · Group 21 · 2026-11-12 · v2
+Shengyong Zhang · Group 21 · 2026-11-13 · v3
 
-The PurpleAir data and the earlier EPA hourly subset use `AirQualityDataset`. This document explains those hourly loaders. The attribute reference is in [Appendix A](#appendix-a-dataset-attributes).
+PurpleAir uses `AirQualityDataset`. The eight EPA ZIPs in Christina's [source inventory](../epa_inventory/epa_source_inventory.md) are read as DataFrames using `read_epa_daily_zip()` or `read_epa_hourly_zip()`. The small-table EPA loader remains available for the earlier extracted hourly subset. The `AirQualityDataset` attribute reference is in [Appendix A](#appendix-a-dataset-attributes).
 
-The five EPA 2022 daily datasets are stored as original ZIP files in `data/EPA2022/`. Use `read_epa_daily_zip(path)` to read them directly as DataFrames; see [EPA datasets and loading examples](epa_data.md). They have daily schemas and are not inputs to the hourly loader below. The daily loader defaults to California state code `06` and San Francisco county code `075`, checks required columns, and converts selected dates and measurements. It preserves local dates without a time zone and keeps separate instruments, standards and parameters. No records for the county produces an empty table with the expected columns.
+The repository supplies eight ZIPs under `data/epa/`: five original daily files and three SF hourly subsets. The inventory also documents the three nationwide hourly sources, which are excluded from default loading. The optional `python code/sync_epa.py` validates supplied filenames without downloading files. Both ZIP readers filter in chunks and default to California `06` and San Francisco County `075`. See [EPA loading examples](epa_data.md).
 
 ## Data layout
 
@@ -14,11 +14,11 @@ Sensor IDs and coordinates follow the first axis, timestamps follow the second, 
 
 ## Time, missing values and units
 
-The PurpleAir and legacy EPA loaders create hourly timestamps. The legacy EPA loader uses `Date GMT` and `Time GMT`, not `Date Local`. The daily loader keeps `Date` or `Date Local` as calendar dates; it does not create hourly timestamps or merge daily records into `AirQualityDataset`.
+The PurpleAir loader creates hourly UTC timestamps. The EPA hourly ZIP reader adds `utc` from `Date GMT` and `Time GMT`, preserving the exact observation time, including minutes other than `:00`. The daily reader keeps `Date` or `Date Local` without a time zone, retaining its local-standard-date meaning. Neither ZIP reader resamples, averages instruments or aligns records with PurpleAir.
 
-The PurpleAir files have no timestamps. We currently assume hourly steps from **2021-10-01 00:00 UTC** to **2023-04-22 00:00 UTC**. An earlier comparison with EPA supports this choice, but the dataset authors have not confirmed it. See the [time assumptions](purpleair_data.md#4-time-assumptions) for details and limits.
+The PurpleAir files have no timestamps. We currently assume hourly steps from **2021-10-01 00:00 UTC** to **2023-04-22 00:00 UTC**. An earlier comparison with EPA supports this choice, but the dataset authors have not confirmed it. See the [time assumptions](purpleair_data.md#4-time-assumptions-and-current-overlap-check) for details and limits.
 
-Missing values use `numpy.nan`. The loaders do not interpolate, smooth or remove outliers. EPA records at the same site and hour, including different POC instruments, are averaged. Hours without records become `NaN`. PurpleAir outliers, such as humidity of -233, are left for the Week 2 `preprocessing.py` module.
+Missing values stay missing. The loaders do not interpolate, smooth or remove outliers. The EPA ZIP readers retain POC, parameter, standard and method fields so preprocessing can decide which records are comparable. Only the small-table `AirQualityDataset.from_epa_hourly_csv()` method averages records at identical site timestamps and fills missing hourly positions with `NaN`. PurpleAir outliers, such as humidity of -233, are left for the Week 2 `preprocessing.py` module.
 
 Units keep their original labels. PurpleAir uses `ug/m3` for PM, `degF` for temperature, `percent` for humidity and `millibar` for pressure. EPA uses `Micrograms/cubic meter (LC)`. Features with units still to be confirmed use `source-defined`; see the [feature reference](purpleair_data.md#appendix-b-feature-reference).
 
@@ -30,11 +30,11 @@ Use `AirQualityDataset.from_purpleair(folder)` to read PurpleAir data. The repos
 
 The compressed file is a lossless copy of the original `data.npy`, with the same values, NaNs, feature order and shape. The loader also accepts a local `data.npy` when `data.npz` is absent. If both files are present, it uses `data.npz`. The original `data.npy` and the optional `map.html` are excluded from Git.
 
-For the earlier EPA hourly subset, use `AirQualityDataset.from_epa_hourly_csv(path)`. It reads an hourly CSV and accepts only parameter `88101` and the EPA unit described above. Do not pass a `daily_*.zip` file to this method.
+For current national EPA files, use `read_epa_hourly_zip(path)` or `read_epa_daily_zip(path)`. For the earlier small extracted hourly subset, use `AirQualityDataset.from_epa_hourly_csv(path)`. The small-table method accepts only parameter `88101` and the EPA unit described above. It reads the complete table into memory, so use the chunked reader for national ZIPs. Daily files have a different schema.
 
-The earlier EPA file, `data/archive/epa_hourly/epa_sf_hourly_88101_2021-2023.csv`, has 24,952 rows filtered to San Francisco site `06-075-0005`. It is now a local archive excluded from Git, with its historical source manifest in the same directory. It can still be passed explicitly to the legacy hourly loader. The five ZIPs are the source for the group's 2022 daily EPA data. The hourly loader itself does not filter by city, so check the coverage when using another file.
+The earlier EPA file, `data/archive/epa_hourly/epa_sf_hourly_88101_2021-2023.csv`, has 24,952 rows filtered to San Francisco site `06-075-0005`. It remains a local archive excluded from Git, with its historical source manifest in the same directory. The current inventory documents eight original sources and three SF subsets; the repository supplies five daily ZIPs and the three SF hourly ZIPs. The default program reads the ZIPs directly and does not depend on the extracted subset.
 
-After activating the project environment and installing the dependencies in `requirements.txt`, run `python code/main.py` from the project root to load PurpleAir and summarize the five current EPA daily ZIPs. Run `python -m pytest` from the same folder to check the tests. Two legacy integration tests use the local archive when present and skip when absent; synthetic hourly tests still run.
+After activating the project environment and installing the dependencies in `requirements.txt`, run `python code/main.py` from the project root to load PurpleAir and summarize all eight EPA ZIPs. Run `python -m pytest` from the same folder to check the tests. Two historical integration tests use the extracted local archive when present and skip when absent; synthetic hourly tests still run.
 
 Once loaded, `shape` gives the array dimensions, `series(sensor_id, feature)` returns one time series, `metadata()` gives the ID and coordinate table, and `missing_fraction()` gives the NaN fraction. `feature_index()` and `sensor_index()` return positions and raise `KeyError` for unknown names or IDs.
 
@@ -55,3 +55,7 @@ The PurpleAir loader checks for `IDs.json`, `sensor_loc.csv` and either `data.np
 | `feature_names` | `list[str]`, length F | Feature names in the same order as the third array axis |
 | `units` | `dict[str, str]` | One unit string per feature |
 | `source` | `str` | `PurpleAirSF-1H` or `EPA-88101-hourly` |
+
+## Preprocessing outputs
+
+The default command also runs the first hourly and daily PM2.5 comparison path in `airquality.preprocessing`. `prepare_hourly_comparison` returns a UTC-indexed table with raw values, validity flags, accepted concentrations and a paired-valid indicator for one sensor/feature and one EPA site/POC. `daily_concentrations` produces local-date-indexed means, valid-hour counts and derived AQI using Christina's functions. `compare_daily_pm25` selects a single daily reference stream and returns matched concentrations, differences and source AQI. Results carry the provisional timestamp status, selection details, daily completeness rule and AQI version in DataFrame attributes. See `docs/epa_data.md` for the default policies and parameter choices.
