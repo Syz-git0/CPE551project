@@ -6,7 +6,7 @@ Christina Bennett · Group 21 · Created: 2026-11-12
 
 ## 1. Purpose and relationship to the project
 
-Our Python program analyzes historical San Francisco air quality and forecasts PM2.5 concentrations to evaluate prediction accuracy and provide earlier notice of elevated pollution.
+Our Python program analyzes historical San Francisco air quality and forecasts Particulate Matter 2.5 concentrations to evaluate prediction accuracy and provide earlier notice of elevated pollution.
 
 This manifest explains:
 
