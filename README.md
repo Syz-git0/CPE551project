@@ -2,6 +2,12 @@
 
 ## Our Python program will analyze historical San Francisco air quality and forecast PM2.5 concentrations to support earlier pollution warnings for residents, community organizations, and air quality agencies. 
 
+
+Group 21: Shengyong Zhang | Christina Bennett |
+
+(Group Members Add Names Above Following Meaningful Independent Commit(s) To Repo) 
+
+
 ### The Problem: 
 Larger cities such as San Francisco often have higher levels of pollution due to various factors like transportation, population, congestion, construction, etc. As a result, increased levels of pollution leads to diminished air quality index, and an increase of harmful pollution particulates such as _PM2.5_ which has direct negative implications on human health. PM2.5 consists of very fine and tiny particles more easily inhaled by the human lungs, and AQI [Air Quality Index] predictions such as on mobile devices, often notify individuals of harmful AQI levels when they're already outside, or only few hours before, leaving less time to prepare and adjust. 
 
@@ -22,10 +28,15 @@ Lastly, for the validation as well as the program outputs we’ll use chronologi
 
 Air quality data and loading utilities for Group 21.
 
-- [EPA 2022 datasets](docs/epa_data.md): the five original daily ZIP files under `data/EPA2022/`, read directly without extracting or recompressing.
+- [EPA 2022 datasets](docs/epa_data.md): the five original daily ZIP files are now supplied under `data/epa/`, replacing the previously documented `data/EPA2022/` location. These archives can be read directly without extracting or recompressing.
+- [EPA hourly San Francisco subsets](data/epa/data_manifest.md): `hourly_88101_2021_sf.zip`, `hourly_88101_2022_sf.zip`, and `hourly_88101_2023_sf.zip` are supplied under `data/epa/`. Each contains its corresponding `_sf.csv`, retaining all original columns and records matching San Francisco County.
+- [EPA source inventory](epa_inventory/epa_source_inventory.md): documents the eight original EPA sources and three derived SF hourly subsets.
 - [PurpleAir data](docs/purpleair_data.md): observations and sensor metadata under `data/PurpleAirSF-1H/`.
 - [Data format and loaders](docs/data_format.md).
+- [BAAQMD Public Data Center](https://www.baaqmd.gov/en/Public-Data-Center): provides local monitoring information for interpreting reference observations and checking compatible hourly to daily concentration comparisons. EPA and BAAQMD records from the same underlying monitor must not be counted as independent observations. **The website (BAAQMD) is a reference source, not a live control for the program** 
 
-Install dependencies with `python -m pip install -r requirements.txt`. Run `python code/main.py` to load PurpleAir and report the San Francisco County records in all five EPA ZIPs. Run `python -m pytest` to check the loaders.
+Install dependencies with `python -m pip install -r requirements.txt`. The existing loader command is `python code/main.py`, intended to load PurpleAir and report the San Francisco County records in the five daily EPA ZIPs. Run `python -m pytest` to check the loaders.
 
-Historical EPA hourly files are kept locally in `data/archive/epa_hourly/`, excluded from Git. The default program does not require this archive.
+**Integration update:** The loader paths and supporting documentation need to reflect `data/epa/`. The three SF hourly archives also require loading/preprocessing integration. Their upload does not establish that the existing command already processes them.
+
+The original nationwide EPA hourly archive remains designated for local storage in `data/archive/epa_hourly/`, excluded from Git. The default program does not require that full nationwide archive. The three SF hourly subsets are separately included in `data/epa/` so their observations are available from the repository without requiring the nationwide files.
