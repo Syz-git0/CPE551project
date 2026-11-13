@@ -1,6 +1,6 @@
 """" Concentration window averages and daily PM2.5 AQI conversion. 
 
-AQI.py Author: Christina Bennett Group 21, CPE551
+aqi.py Author: Christina Bennett Group 21, CPE551
 Units/Measurement: micrograms per cubic meter (ug/m^3).
 AQI version: EPA PM2.5 breakpoints are effective as of May 6, 2024. 
 Sources: https://www.epa.gov/system/files/documents/2024-02/pm-naaqs-air-quality-index-fact-sheet.pdf
