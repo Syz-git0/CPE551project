@@ -1,13 +1,17 @@
 Christina Bennett · Group 21 · 2026-11-12 · 
+_Latest Update: 2026-11-13_ 
 
-This is the Environmental Protection Agency (EPA) source inventory for the Air Quality Index and Pollution Particulate (PM2.5) program. It documents the eight original EPA source datasets and the three San Francisco County hourly subsets extracted from the original 2021, 2022, and 2023 hourly files. 
+This is the Environmental Protection Agency (EPA) source inventory for the Air Quality Index and Pollution Particulate (PM2.5) program. It documents the eight original EPA source datasets and the three San Francisco County hourly subsets extracted from the original 2021, 2022, and 2023 hourly files.
+
 The repository’s data/epa/ folder contains the five original daily ZIPs and the three San Francisco hourly subset ZIPs.
 
 This inventory covers (1) [exact archive/internal filenames],(2) [sizes],
 (3)[data shapes], (4) [row counts], (5) [measurement fields], (6) [units],(7) [timestamps], 
 (8) [coordinates], (9) [sensor identifiers], ([3]-[9] Are documented in Table 1) (10) [sources], and (11) [reuse conditions]. 
 UTC will be used to align hourly observations. Actual date coverage and source time conventions will be documented for each dataset. 
-EPA daily summaries retain their local-standard-date meaning.
+EPA daily summaries retain their local-standard-date meaning. 
+
+It also covers the [12] **daily reference fields** needed for a **valid comparison**: monitor, local date, pollutant/parameter, units, averaging period, and available reference concentration/AQI values. 
 
 ## 1. [Exact Archive/ Internal File Names] 
 There are 11 (6 are hourly, nationwide and then local to SF) Environmental Protection Agency Datasets covered by this inventory, a corresponding csv within each zip. : 
@@ -91,15 +95,52 @@ For the SF subsets, zero missing date/time pairs means all retained records cont
 
 ### Sources
 
-` Source information ` and source URL's for all EPA zip and csv files are extracted from ` Pre-Generated Data Files ` at https://aqs.epa.gov/aqsweb/airdata/download_files.html
+- ` Source information ` and source URL's for all EPA zip and csv files are extracted from ` Pre-Generated Data Files ` at https://aqs.epa.gov/aqsweb/airdata/download_files.html
   From ` Pre-Generated Data Files ` , ` Particulates ` was used to obtain daily data across the corresponding categories: 
  ` PM2.5 FRM/FEM Mass (88101)	` ` PM2.5 non FRM/FEM Mass (88502) `  ` PMc Mass (86101) `	` PM2.5 Speciation `	
 
-  ' Daily AQI Air Quality Index ' was used to obtain daily AQI values. PM2.5 Particulates containing hourly data was obtained from ' Particulates'
+-   ' Daily AQI Air Quality Index ' was used to obtain daily AQI values. PM2.5 Particulates containing hourly data was obtained from ' Particulates'
 The three San Francisco hourly zip files ` hourly_88101_2021_sf.zip ` ` hourly_88101_2022_sf.zip ` ` hourly_88101_2023_sf.zip ` were created based on extracted data from original EPA hourly files ' EPA_source_inventory Table 1 [3-9] .ipynb ' 
+
+- [12] [ ` Daily Reference Fields for Valid Comparison` ] sources include [ ` AirData Download Files Documentation `](https://aqs.epa.gov/aqsweb/airdata/FileFormats.html) 
+[Bay Area Air District Clean Air For All](https://www.baaqmd.gov/about-air-quality/current-air-quality/air-monitoring-data-guide) 
+[Site Information for San Francisco-Arkansas Street](https://ww3.arb.ca.gov/carbapps/qaweb/iframe_site2.php?s_arb_code=90306)
 
 ### Reuse Conditions
 
-` Reuse Conditions ` indicates we've used permissible data, as noted by the EPA. https://www.epa.gov/outdoor-air-quality-data/do-i-need-request-permission-use-monitoring-data-and-graphics-airdata
+` Reuse Conditions ` indicates we've used permissible data, as noted by the [EPA](https://www.epa.gov/outdoor-air-quality-data/do-i-need-request-permission-use-monitoring-data-and-graphics-airdata)
   Specifically: "The ambient monitoring data in EPA’s Air Quality System (AQS) are public domain. You are welcome to download the data and use freely, without submitting a request."
-  Additionally, data licensing information clarifies all data produced by EPA is public domain: https://edg.epa.gov/epa_data_license.html. 
+  Additionally, data licensing information clarifies all data produced by EPA is public domain: [EPA Data Licensing](https://edg.epa.gov/epa_data_license.html.) 
+  - California Air Resources Board (CARB) explicitly requests to be cited/linked by users for permissions[CARB](https://ww2.arb.ca.gov/privacy-conditions-use)
+  - [Bay Area District Clean Air For Al Terms of Use](https://www.baaqmd.gov/Online-Services/Terms-of-Use)
+    
+
+  ## 12 [Daily Reference Fields for Valid Comparison] 
+
+  ## Daily Reference Fields for Comparison
+
+The following information is required to compare daily observations correctly.
+
+| Required information | EPA reference fields | BAAQMD reference information | Comparison requirement |
+|---|---|---|---|
+| Monitor | `State Code`, `County Code`, `Site Num`, `Parameter Code`, `POC` | Station name and corresponding AQS identifier where documented | Identify the relevant site and measurement stream. The extracted SF hourly records identify site `06-075-0005`, parameter `88101`, POC `3`. San Francisco-Arkansas Street is the corresponding station. |
+| Local date | `Date Local`; county AQI uses `Date` | Selected reporting date and documented time convention | Match the same daily window. EPA daily concentration summaries use the local-standard day, not the UTC calendar day. |
+| Pollutant/parameter | `Parameter Code`, `Parameter Name`; county AQI also has `Defining Parameter` | Selected pollutant | Keep PM2.5 mass, PMc, and chemical-speciation parameters distinct. |
+| Units | `Units of Measure`; AQI is unitless | Units displayed for the selected measurement | Compare compatible concentrations. The inspected SF hourly PM2.5 units are `Micrograms/cubic meter (LC)`. |
+| Averaging period | `Sample Duration`, daily-summary definition, and `Pollutant Standard` | Reporting or averaging interval associated with the selected value | Distinguish hourly concentrations, daily means, maxima, and rolling averages. |
+| Reference concentration | Daily `Arithmetic Mean`; hourly `Sample Measurement` | Reported concentration with its station, date, units, and averaging period | Use the daily mean for a daily concentration comparison. `1st Max Value` is not the daily mean. |
+| Reference AQI | Pollutant-specific daily `AQI`; county `AQI` interpreted with `Defining Parameter` and `Defining Site` | Reported AQI with its pollutant and reporting basis identified | Distinguish the daily PM2.5 sub-index from overall county AQI and current/near-real-time AQI. |
+| Supporting validity information | `Observation Count`, `Observation Percent`, `Event Type`, `Pollutant Standard`, method fields, and hourly `Qualifier` | Available coverage, validity, method, and reporting notes | Check completeness and distinguish alternative summaries before comparing values. |
+
+### Records and coverage
+
+Daily EPA datasets cover 2022. Direct comparisons with those daily reference files therefore use compatible 2022 observations.
+
+Supplied SF hourly subsets cover 2021, 2022, and 2023. Their existence does not establish matching daily reference records for _every_ year or uninterrupted hourly coverage.
+
+EPA daily files can contain **multiple records** for the same monitor and date because of _different durations, pollutant standards, methods, or event treatments._ These records must be distinguished rather than averaged together as duplicates.
+
+BAAQMD provides local station and reporting context. Its website information is not treated as an already imported dataset, and website labels are not asserted to be CSV column headers.
+
+EPA and BAAQMD records originating from the same monitor must not automatically be counted as independent observations.
+
