@@ -1,3 +1,5 @@
+Christina Bennett · Group 21 · 2026-11-12 · 
+
 This is the Environmental Protection Agency (EPA) source inventory for the Air Quality Index and Pollution Particulate (PM2.5) program. It documents the eight original EPA source datasets and the three San Francisco County hourly subsets extracted from the original 2021, 2022, and 2023 hourly files. 
 The repository’s data/epa/ folder contains the five original daily ZIPs and the three San Francisco hourly subset ZIPs.
 
