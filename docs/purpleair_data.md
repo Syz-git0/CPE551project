@@ -38,7 +38,7 @@ The source files have no timestamps. The code currently assumes the first record
 
 This assumption comes from an earlier correlation analysis against EPA site `06-075-0005`. The method and results below are retained from that analysis; it was not rerun during this edit.
 
-The analysis used the local `epa_sf_hourly_88101_2021-2023.csv`, with EPA timestamps from `Date GMT` and `Time GMT`. It selected the 12 nearest PurpleAir sensors, about 0.5 to 2 km from the EPA site, removed `pm2.5_atm` values outside 0 to 500, and calculated the hourly median across those sensors. This feature is at index 15.
+The analysis used `epa_sf_hourly_88101_2021-2023.csv`, now stored locally under `data/archive/epa_hourly/` and excluded from Git, with EPA timestamps from `Date GMT` and `Time GMT`. It selected the 12 nearest PurpleAir sensors, about 0.5 to 2 km from the EPA site, removed `pm2.5_atm` values outside 0 to 500, and calculated the hourly median across those sensors. This feature is at index 15. The default program uses the five 2022 daily ZIPs instead and does not depend on this historical archive.
 
 The series was split into 30-day blocks. For each block, the analysis tried offsets from -100 to +800 hours relative to 2021-10-01 00:00 and calculated Pearson correlation with EPA.
 
@@ -48,7 +48,9 @@ These results support using a continuous hourly UTC timeline for now. They do no
 
 Under the current assumption, the first and last records are 568 days apart. The local series ends before the paper's reported end date of 2023-05-15. Using the paper's recorded 591 days at one record per hour gives a difference of 551 records. The earlier analysis suggested the difference was at the end, but correlation alone cannot rule out gaps or other timing issues.
 
-With this timeline, the earlier EPA overlap count was **13,229 hours** with EPA values between **2021-10-01 and 2023-04-22 UTC**. This range depends on the assumed PurpleAir timestamps.
+The historical overlap count of **13,229 hours**, between **2021-10-01 and 2023-04-22 UTC**, was calculated using the old EPA hourly subset, now archived at `data/archive/epa_hourly/epa_sf_hourly_88101_2021-2023.csv`. It depends on the assumed PurpleAir timestamps and is retained only as a record of that earlier hourly analysis. It does not describe overlap with the current five EPA 2022 daily ZIPs in `data/EPA2022/`.
+
+Overlap with the current daily datasets has not yet been calculated. That check requires aggregating PurpleAir to matching local calendar days and defining rules for missing observations and multiple EPA records per day. The historical hourly count must not be reused as the current daily overlap count.
 
 ## 5. Data quality
 

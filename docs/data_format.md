@@ -1,8 +1,10 @@
 # Data Format
 
-Shengyong Zhang · Group 21 · 2026-11-10 · v1
+Shengyong Zhang · Group 21 · 2026-11-12 · v2
 
-Both PurpleAir and EPA data use `AirQualityDataset`. This document explains how to load and use the data. The attribute reference is in [Appendix A](#appendix-a-dataset-attributes).
+The PurpleAir data and the earlier EPA hourly subset use `AirQualityDataset`. This document explains those hourly loaders. The attribute reference is in [Appendix A](#appendix-a-dataset-attributes).
+
+The five EPA 2022 daily datasets are stored as original ZIP files in `data/EPA2022/`. Use `read_epa_daily_zip(path)` to read them directly as DataFrames; see [EPA datasets and loading examples](epa_data.md). They have daily schemas and are not inputs to the hourly loader below. The daily loader defaults to California state code `06` and San Francisco county code `075`, checks required columns, and converts selected dates and measurements. It preserves local dates without a time zone and keeps separate instruments, standards and parameters. No records for the county produces an empty table with the expected columns.
 
 ## Data layout
 
@@ -12,7 +14,7 @@ Sensor IDs and coordinates follow the first axis, timestamps follow the second, 
 
 ## Time, missing values and units
 
-Both loaders create hourly timestamps. EPA uses `Date GMT` and `Time GMT`, not `Date Local`.
+The PurpleAir and legacy EPA loaders create hourly timestamps. The legacy EPA loader uses `Date GMT` and `Time GMT`, not `Date Local`. The daily loader keeps `Date` or `Date Local` as calendar dates; it does not create hourly timestamps or merge daily records into `AirQualityDataset`.
 
 The PurpleAir files have no timestamps. We currently assume hourly steps from **2021-10-01 00:00 UTC** to **2023-04-22 00:00 UTC**. An earlier comparison with EPA supports this choice, but the dataset authors have not confirmed it. See the [time assumptions](purpleair_data.md#4-time-assumptions) for details and limits.
 
@@ -28,11 +30,11 @@ Use `AirQualityDataset.from_purpleair(folder)` to read PurpleAir data. The repos
 
 The compressed file is a lossless copy of the original `data.npy`, with the same values, NaNs, feature order and shape. The loader also accepts a local `data.npy` when `data.npz` is absent. If both files are present, it uses `data.npz`. The original `data.npy` and the optional `map.html` are excluded from Git.
 
-For EPA, use `AirQualityDataset.from_epa_hourly_csv(path)`. It reads an hourly CSV and accepts only parameter `88101` and the EPA unit described above.
+For the earlier EPA hourly subset, use `AirQualityDataset.from_epa_hourly_csv(path)`. It reads an hourly CSV and accepts only parameter `88101` and the EPA unit described above. Do not pass a `daily_*.zip` file to this method.
 
-The local EPA file, `data/epa_sf_hourly_88101_2021-2023.csv`, has 24,952 rows filtered to San Francisco site `06-075-0005`. The loader itself does not filter by city, so check the coverage when using another file.
+The earlier EPA file, `data/archive/epa_hourly/epa_sf_hourly_88101_2021-2023.csv`, has 24,952 rows filtered to San Francisco site `06-075-0005`. It is now a local archive excluded from Git, with its historical source manifest in the same directory. It can still be passed explicitly to the legacy hourly loader. The five ZIPs are the source for the group's 2022 daily EPA data. The hourly loader itself does not filter by city, so check the coverage when using another file.
 
-After activating the project environment and installing the dependencies in `requirements.txt`, run `python code/airquality/dataset.py` from the project root to load both local datasets and print a summary. Run `python -m pytest` from the same folder to check the tests.
+After activating the project environment and installing the dependencies in `requirements.txt`, run `python code/main.py` from the project root to load PurpleAir and summarize the five current EPA daily ZIPs. Run `python -m pytest` from the same folder to check the tests. Two legacy integration tests use the local archive when present and skip when absent; synthetic hourly tests still run.
 
 Once loaded, `shape` gives the array dimensions, `series(sensor_id, feature)` returns one time series, `metadata()` gives the ID and coordinate table, and `missing_fraction()` gives the NaN fraction. `feature_index()` and `sensor_index()` return positions and raise `KeyError` for unknown names or IDs.
 

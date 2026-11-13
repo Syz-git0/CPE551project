@@ -13,6 +13,9 @@ __pycache__/
 *.py[cod]
 .DS_Store
 
+# Historical datasets kept only on this computer.
+/data/archive/
+
 # Large/unused PurpleAir files (repo uses data.npz)
 /data/PurpleAirSF-1H/data.npy
 /data/PurpleAirSF-1H/map.html
@@ -20,3 +23,17 @@ __pycache__/
 # Archives (each file must stay under 100 MB)
 /data.zip
 *.zip
+
+# Canonical EPA 2022 daily files: keep the original ZIPs in Git.
+!/data/EPA2022/daily_aqi_by_county_2022.zip
+!/data/EPA2022/daily_88101_2022.zip
+!/data/EPA2022/daily_88502_2022.zip
+!/data/EPA2022/daily_SPEC_2022.zip
+!/data/EPA2022/daily_86101_2022.zip
+
+# Do not commit extracted copies of these daily CSVs.
+/data/**/daily_aqi_by_county_2022.csv
+/data/**/daily_88101_2022.csv
+/data/**/daily_88502_2022.csv
+/data/**/daily_SPEC_2022.csv
+/data/**/daily_86101_2022.csv

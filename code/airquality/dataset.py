@@ -1,4 +1,4 @@
-"""Load PurpleAir and EPA data into AirQualityDataset.
+"""Load PurpleAir and legacy hourly EPA data into AirQualityDataset.
 
 Input: NumPy, JSON and CSV files under data/.
 Output: readings, sensor details, UTC times and units. See docs/data_format.md.
@@ -251,16 +251,19 @@ class AirQualityDataset:
 
     @classmethod
     def from_epa_hourly_csv(cls, path: str | Path) -> AirQualityDataset:
-        """Read hourly EPA PM2.5 data for parameter 88101.
+        """Read legacy hourly EPA PM2.5 data for parameter 88101.
 
         Site IDs combine state, county and site codes. Times use Date GMT and Time GMT.
         Average records at the same site and hour. Missing hours stay as NaN.
+        Use read_epa_daily_zip for the current daily files instead.
         """
-        # Read codes as strings to keep leading zeros.
-        frame = pd.read_csv(path, dtype=str)
-        missing_columns = [name for name in EPA_REQUIRED_COLUMNS if name not in frame.columns]
+        # Check the header before loading a potentially large file.
+        header = pd.read_csv(path, dtype=str, nrows=0)
+        missing_columns = [name for name in EPA_REQUIRED_COLUMNS if name not in header.columns]
         if missing_columns:
             raise SchemaError(f"EPA file is missing columns: {missing_columns}")
+        # Read codes as strings to keep leading zeros.
+        frame = pd.read_csv(path, dtype=str)
         if frame.empty:
             raise SchemaError("EPA file has no rows")
         if set(frame["Parameter Code"]) != {EPA_PARAMETER_CODE}:
@@ -312,6 +315,5 @@ class AirQualityDataset:
 if __name__ == "__main__":
     data_folder = Path(__file__).resolve().parents[2] / "data"
     purpleair = AirQualityDataset.from_purpleair(data_folder / "PurpleAirSF-1H")
-    epa = AirQualityDataset.from_epa_hourly_csv(data_folder / "epa_sf_hourly_88101_2021-2023.csv")
     print(purpleair)
-    print(epa)
+    print("Run python code/main.py to also load the five EPA 2022 daily ZIPs.")

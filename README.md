@@ -16,3 +16,15 @@ The primary goal of our program is to evaluate both prediction accuracy and adva
 For processing and forecasting, we will clean invalid and duplicate records as well as standardize timestamps and units to sufficiently match sensors to the suitable reference stations. The trailing 6hr and 24hr concentration averages will summarize trends alongside unsmoothed hourly readings so spikes remain visible, and a rolling average baseline can be compared with random forest using the lagged target readings, distance weighted nearby sensor readings, aligned humidity, temperature, and wind speed (where available). The primary horizons are one and six hours ahead and next day mean predictions are extensions. So the features will use data and information available at the forecast time.  
 
 Lastly, for the validation as well as the program outputs we’ll use chronological training, validation, as well as test periods to account for future data leakage, and for preprocessing and model fitting we’ll solely use training data. We will compare forecast and observed PM2.5 using mean absolute error and root mean squared error (MAE/RMSE) and assess elevated event detection. The deterministic EPA piecewise linear function that is commonly used (interpolation helper) will convert valid daily PM2.5 concentration averages into a PM2.5 AQI sub index documented with completeness, truncation, rounding, and breakpoint version. The rolling windows are trend
+
+## Data and running the program
+
+Air quality data and loading utilities for Group 21.
+
+- [EPA 2022 datasets](docs/epa_data.md): the five original daily ZIP files under `data/EPA2022/`, read directly without extracting or recompressing.
+- [PurpleAir data](docs/purpleair_data.md): observations and sensor metadata under `data/PurpleAirSF-1H/`.
+- [Data format and loaders](docs/data_format.md).
+
+Install dependencies with `python -m pip install -r requirements.txt`. Run `python code/main.py` to load PurpleAir and report the San Francisco County records in all five EPA ZIPs. Run `python -m pytest` to check the loaders.
+
+Historical EPA hourly files are kept locally in `data/archive/epa_hourly/`, excluded from Git. The default program does not require this archive.

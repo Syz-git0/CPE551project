@@ -19,12 +19,12 @@ from airquality.dataset import (
 
 DATA_FOLDER = Path(__file__).resolve().parents[1] / "data"
 PURPLEAIR_FOLDER = DATA_FOLDER / "PurpleAirSF-1H"
-EPA_FILE = DATA_FOLDER / "epa_sf_hourly_88101_2021-2023.csv"
+EPA_FILE = DATA_FOLDER / "archive" / "epa_hourly" / "epa_sf_hourly_88101_2021-2023.csv"
 needs_pa = pytest.mark.skipif(
     not ((PURPLEAIR_FOLDER / "data.npz").exists() or (PURPLEAIR_FOLDER / "data.npy").exists()),
     reason="PurpleAir data missing",
 )
-needs_epa = pytest.mark.skipif(not EPA_FILE.exists(), reason="EPA subset missing")
+needs_epa = pytest.mark.skipif(not EPA_FILE.exists(), reason="optional historical EPA archive missing")
 
 
 def tiny_dataset(**overrides) -> AirQualityDataset:
