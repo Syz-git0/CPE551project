@@ -1,7 +1,7 @@
 Christina Bennett · Group 21 · 2026-11-12 · 
 _Latest Update: 2026-11-13_ 
 
-This is the Environmental Protection Agency (EPA) source inventory for the Air Quality Index and Pollution Particulate (PM2.5) program. It documents the eight original EPA source datasets and the three San Francisco County hourly subsets extracted from the original 2021, 2022, and 2023 hourly files.
+This is the Environmental Protection Agency (EPA) source inventory for the Air Quality Index and Pollution Particulate (PM2.5) program. It documents the eight original EPA source datasets and the three San Francisco County hourly subsets extracted from the original 2021, 2022, and 2023 hourly files. The sources, data, and detail contained here **_also includes for correlative reference:_** Bay Area Air Quality Management District, PurpleAir-SF, California Air Resources Board (CARB), Site Information for San Francisco-Arkansas Street. 
 
 The repository’s data/epa/ folder contains the five original daily ZIPs and the three San Francisco hourly subset ZIPs.
 
@@ -95,7 +95,8 @@ For the SF subsets, zero missing date/time pairs means all retained records cont
 
 ### Sources
 
-- ` Source information ` and source URL's for all EPA zip and csv files are extracted from ` Pre-Generated Data Files ` at https://aqs.epa.gov/aqsweb/airdata/download_files.html
+- ` Source information ` and source URL's for all EPA zip and csv files are extracted from
+   [` Pre-Generated Data Files `](https://aqs.epa.gov/aqsweb/airdata/download_files.html).
   From ` Pre-Generated Data Files ` , ` Particulates ` was used to obtain daily data across the corresponding categories: 
  ` PM2.5 FRM/FEM Mass (88101)	` ` PM2.5 non FRM/FEM Mass (88502) `  ` PMc Mass (86101) `	` PM2.5 Speciation `	
 
@@ -112,7 +113,7 @@ The three San Francisco hourly zip files ` hourly_88101_2021_sf.zip ` ` hourly_8
   Specifically: "The ambient monitoring data in EPA’s Air Quality System (AQS) are public domain. You are welcome to download the data and use freely, without submitting a request."
   Additionally, data licensing information clarifies all data produced by EPA is public domain: [EPA Data Licensing](https://edg.epa.gov/epa_data_license.html.) 
   - California Air Resources Board (CARB) explicitly requests to be cited/linked by users for permissions[CARB](https://ww2.arb.ca.gov/privacy-conditions-use)
-  - [Bay Area District Clean Air For Al Terms of Use](https://www.baaqmd.gov/Online-Services/Terms-of-Use)
+  - [Bay Area District Clean Air For All Terms of Use](https://www.baaqmd.gov/Online-Services/Terms-of-Use)
     
 
   ## 12 [Daily Reference Fields for Valid Comparison] 
