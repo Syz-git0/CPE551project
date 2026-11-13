@@ -17,6 +17,39 @@ Thus, our program intends to solve for (1) accuracy and (2) notification time, b
 
 The primary goal of our program is to evaluate both prediction accuracy and advance notice of elevated pollution, using past readings from a target sensor and nearby sensors. Our period of observation includes 2021-2023, and our comparisons will account for overlapping dates, locations, units, and measurement intervals. 
 
+
+## What is 'Good' and What is 'Hazardous' 
+
+(please see data/ )
+
+### EPA AQI and Daily PM2.5 Categories Applicable to San Francisco
+
+The program uses EPA's AQI framework when interpreting compatible EPA, PurpleAirSF, and BAAQMD observations. The table below presents the most recent **updated EPA breakpoints**, effective May 6, 2024.
+
+PM2.5 concentrations are **24-hour averages in µg/m³**, not individual hourly readings. AQI is unitless.
+
+| Category | AQI Range | Daily PM2.5 Concentration (µg/m³) |
+|---|---|---|
+| Good | 0–50 | 0.0–9.0 |
+| Moderate | 51–100 | 9.1–35.4 |
+| Unhealthy for Sensitive Groups | 101–150 | 35.5–55.4 |
+| Unhealthy | 151–200 | 55.5–125.4 |
+| Very Unhealthy | 201–300 | 125.5–225.4 |
+| Hazardous | 301–500 | 225.5–325.4 |
+
+These national EPA categories apply specifically in San Francisco. Using the same scale does not make measurements from different instruments _interchangeable_.
+
+Our observations cover 2021–2023. The breakpoint version used for historical AQI comparisons will be documented separately.
+
+#### Authoritative Sources
+
+[Air Quality Index (AQI) Basics](https://www.airnow.gov/aqi/aqi-basics/?)
+
+[Bay Area District Clean Air for All](https://www.baaqmd.gov/About-Air-Quality/Air-Quality-Forecast)
+
+[Air Quality Index (AQI) for Particulate Matter](https://www.epa.gov/system/files/documents/2024-02/pm-naaqs-air-quality-index-fact-sheet.pdf)
+
+
  For our data and scoping process, our sources include: PurpleAirSF-1H (data.npy, sensor_loc.csv, IDs.json, and map.html), EPA AirData, and Bay Area Air Quality Management District (BAAQMD) monitoring records (2021-2023). PurpleAirSF identifies 112 sensors, 13,633 time steps, and 19 measurement fields, with array dimensions and timestamp metadata. Our EPA selections include 2022 PM2.5 FRM/FEM mass (88101), non-FRM/FEM mass (88502), PMc mass (86101), PM2.5 speciation, and county AQI, as well as hourly 88101 files for 2021-2023.  PMc focuses on course particulate matter rather than a PM2.5 subtype, and the speciation will further describe the particle composition. So these are separate supporting measurements instead if interchangeable targets, but they assess where compatible observations exist. We do not currently plan to use any synthetic datasets, we’ve documented sources, reuse permissions, and sampling limitations.  
  _For the EPA hourly component, the repository now includes San Francisco County subsets extracted from the original 2021, 2022, and 2023 hourly 88101 CSVs. Christina filtered these files using California state code `06` and San Francisco County code `075`, retaining all 24 original columns and all matching records without averaging or changing measurement values or timestamps. The resulting files; `hourly_88101_2021_sf.zip`, `hourly_88101_2022_sf.zip`, and `hourly_88101_2023_sf.zip` are stored in `data/epa/`, alongside the five **original** daily EPA ZIPs. The original nationwide hourly files remain the documented sources; the SF subsets provide the geographically relevant hourly observations packaged with the project. The extraction process is recorded in `EPA_SF_Hourly_Extraction.ipynb`._ 
 
