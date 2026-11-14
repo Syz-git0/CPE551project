@@ -15,7 +15,7 @@ and predictive modeling training.
 from collections import deque
 from collections.abc import Mapping, Set
 from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP, localcontext
-from math import fsum, isfinite
+from math import isfinite
 from numbers import Integral, Real
 
 
