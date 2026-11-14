@@ -1,4 +1,4 @@
-"""" Concentration window averages and daily PM2.5 AQI conversion. 
+""" Concentration window averages and daily PM2.5 AQI conversion. 
 
 aqi.py Author: Christina Bennett Group 21, CPE551
 Units/Measurement: micrograms per cubic meter (ug/m^3).
@@ -91,8 +91,16 @@ def calculate_window_average(readings, window):
         _validated_concentration(value, f"readings[{index}]")
         for index, value in enumerate(selected)
     ]
-    # Scale before summing to avoid overflow from summing large finite values.
-    return fsum(value / int(window) for value in values)
+    # Average decimal representations to avoid rounding each sample's division.
+    # This prevents repeated 15.9 readings from falling below 15.9 before AQI truncation. 
+    #Fix concentration averaging precision before AQI truncation
+    with localcontext() as context:
+        context.prec = 50
+        total = sum(
+            (Decimal(str(value)) for value in values),
+            Decimal("0")
+        )
+        return float(total / Decimal(int(window)))
 
 
 def convert_pm25_to_aqi(daily_average):
