@@ -158,8 +158,7 @@ The proposed output is a pandas DataFrame containing one row per
 local-standard date, selected sensor/feature, reference monitor, and
 comparison configuration.
 
-The following are proposed output names, they're not claims about existing
-preprocessing columns.
+The following field names define the required output of the future AQIValidator. These are interface requirements, they do not require renaming columns in Shengyong’s existing preprocessing code.
 
 | Proposed output field | Required contents |
 |---|---|
