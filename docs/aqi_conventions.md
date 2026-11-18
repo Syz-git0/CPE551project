@@ -64,6 +64,19 @@ A Python `float` containing the mean of the selected samples. The result is not 
 
 When more readings are supplied than requested, only the latest `window` samples are selected.
 
+### Averaging precision
+
+The implementation validates the selected readings, converts their numeric
+representations to `Decimal`, sums them, and divides once using a decimal
+precision of 50 before returning a float.
+
+This avoids precision loss from dividing individual samples before summation.
+EPA concentration truncation is applied separately during AQI conversion.
+
+Regression tests confirm that six and 24 identical readings of 15.9 µg/m³
+produce an average of 15.9 and AQI 64. A genuinely lower concentration of
+15.8999 still truncates correctly and produces AQI 63.
+
 ### Examples
 
 ```python
@@ -221,9 +234,19 @@ Overall county AQI can be determined by another pollutant or another monitoring 
 
 ### Historical observations and breakpoint versions
 
-The project uses observations from 2021–2023, while this implementation explicitly uses the 2024-updated PM2.5 breakpoints.
+The project uses observations from 2021–2023 and applies EPA's PM2.5 AQI
+breakpoints effective May 6, 2024.
 
-The observation year alone does not establish which breakpoint version was used to produce an AQI value in a downloaded reference file. Historical comparisons must identify the reference calculation basis before interpreting differences as conversion errors.
+EPA states that AirData AQI summaries use current breakpoints regardless of
+the observation year. Therefore, historical observation dates do not require
+automatically selecting the older breakpoint table.
+
+The project explicitly records its 2024 breakpoint version. Comparisons must
+also match the pollutant, monitor, daily period, units, completeness, and
+applicable summary settings.
+
+EPA reference:
+(https://www.epa.gov/outdoor-air-quality-data/do-all-aqi-plots-use-most-current-aqi-breakpoints-regardless-which-year)
 
 ### Supporting particulate measurements
 
