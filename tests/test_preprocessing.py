@@ -50,6 +50,25 @@ def test_missing_hours_are_visible():
     assert np.isnan(result["epa_raw"].iloc[1])
 
 
+def test_environmental_fields_keep_raw_values_units_and_missingness():
+    base, epa = examples(hours=3)
+    values = np.array([[[12.5, -233, 65, 1000], [13, 50, np.nan, -1], [14, 101, 68, 1010]]])
+    dataset = AirQualityDataset(
+        values, base.sensor_ids, base.latitudes, base.longitudes, base.timestamps,
+        ["pm2.5_atm", "humidity", "temperature", "pressure"],
+        {"pm2.5_atm": "ug/m3", "humidity": "percent", "temperature": "degF", "pressure": "millibar"},
+        "test",
+    )
+    result = prepare_hourly_comparison(dataset, epa, sensor_id="100", feature="pm2.5_atm")
+    assert result["humidity_raw"].tolist() == [-233, 50, 101]
+    assert result["humidity_valid"].tolist() == [False, True, False]
+    assert result["humidity"].iloc[1] == 50
+    assert np.isnan(result["temperature"].iloc[1])
+    assert not result["pressure_valid"].iloc[1]
+    assert result.attrs["environmental_units"]["temperature"] == "degF"
+    np.testing.assert_array_equal(dataset.values, values)
+
+
 @pytest.mark.parametrize("problem", ["duplicate", "off_hour", "unit"])
 def test_ambiguous_or_incompatible_hourly_inputs_are_rejected(problem):
     _, epa = examples(hours=2)

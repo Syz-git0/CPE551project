@@ -40,6 +40,8 @@ Once loaded, `shape` gives the array dimensions, `series(sensor_id, feature)` re
 
 ## Input checks
 
+For compatible time segments, `left + right` returns a new sorted dataset after checking source, sensors, coordinates, features, units and overlapping values. It aligns sensor/feature order by name and rejects conflicting duplicates. `str(dataset)` reports dimensions, UTC coverage and missing counts. See [addition and replay](replay.md) for the complete contract and [setup](setup.md) for installation and notebook execution.
+
 `SchemaError` extends `ValueError`. It reports mismatched dimensions or counts, duplicate or misaligned IDs, coordinates outside their valid range, missing units, and timestamps that are not UTC or are out of order. The constructor checks time order; the loaders create the hourly spacing.
 
 The PurpleAir loader checks for `IDs.json`, `sensor_loc.csv` and either `data.npz` or `data.npy`. When using `data.npz`, it requires an array named `data`. It also checks required columns and the expected 19 features. The EPA loader checks required columns, empty tables, parameter codes, units, and whether numbers and times can be parsed. File reading and JSON parsing errors may also come directly from the underlying libraries.

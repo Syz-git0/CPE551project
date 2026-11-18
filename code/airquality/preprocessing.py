@@ -106,11 +106,30 @@ def prepare_hourly_comparison(
     result.index.name = "utc"
     result["purpleair_valid"] = np.isfinite(raw) & raw.ge(0)
     result["purpleair_concentration"] = raw.where(result["purpleair_valid"])
+    # Preserve supported environmental fields in their original source units.
+    for name in ("humidity", "temperature", "pressure"):
+        if name not in purpleair.feature_names:
+            continue
+        readings = purpleair.series(sensor_id, name)
+        valid = np.isfinite(readings)
+        if name == "humidity":
+            valid &= readings.between(0, 100)
+        elif name == "pressure":
+            valid &= readings.gt(0)
+        elif name == "temperature":
+            valid &= readings.ge(-459.67)
+        result[f"{name}_raw"] = readings
+        result[f"{name}_valid"] = valid
+        result[name] = readings.where(valid)
     result = result.join(prepare_epa_hourly(epa, site_id=site_id, poc=poc))
     result[["epa_valid", "epa_flagged"]] = result[["epa_valid", "epa_flagged"]].fillna(False).astype(bool)
     result["paired_valid"] = result["purpleair_valid"] & result["epa_valid"]
     result.attrs.update(sensor_id=str(sensor_id), feature=feature, site_id=site_id,
                         poc=poc, provisional_timestamps=True)
+    result.attrs["environmental_units"] = {
+        name: purpleair.units[name] for name in ("humidity", "temperature", "pressure")
+        if name in purpleair.feature_names
+    }
     return result
 
 
