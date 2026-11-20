@@ -3,9 +3,9 @@
 ## Our Python program will analyze historical San Francisco air quality and forecast PM2.5 concentrations to support earlier pollution warnings for residents, community organizations, and air quality agencies. 
 
 
-Group 21: Shengyong Zhang | Christina Bennett |
+Group 21: Shengyong Zhang | Christina Bennett 
 
-(Group Members Add Names Above Following Meaningful Independent Commit(s) To Repo) 
+
 
 
 ### The Problem: 
