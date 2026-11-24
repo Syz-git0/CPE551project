@@ -33,7 +33,7 @@ The Windows commands use the environment's interpreter directly and do not requi
 
 Open the root `main.ipynb` in VS Code with Python and Jupyter extensions, select **Group 21 Air Quality**, and run all cells in order. The initial cell accepts execution from the project root or its `code/` folder. The notebook imports the loaders, preprocessing functions and replay module; it does not contain duplicated implementations. Other group members can add their own sections after the published data outputs.
 
-The current notebook demonstrates real-data loading, hourly alignment, environmental validity fields, fixed-standard-day concentration comparisons, dataset addition and historical replay. Forecasting and the future `AQIValidator` are separate integration work. Replay demonstrates observations becoming available in historical order; it makes no prediction-performance claim.
+The current notebook demonstrates real-data loading, hourly alignment, environmental validity fields, fixed-standard-day concentration comparisons, dataset addition, historical replay and the formal tree/persistence validation comparison. The future `AQIValidator` remains separate integration work. See [forecasting](forecasting.md) for the public interfaces, matching-case exclusions and the standalone `python code/forecast_demo.py` command. The final test period remains reserved.
 
 ## Packaged inputs
 
