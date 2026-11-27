@@ -1,4 +1,4 @@
-"""Load PurpleAir and legacy hourly EPA data into AirQualityDataset.
+"""Load PurpleAir and small hourly EPA subsets into AirQualityDataset.
 
 Input: NumPy, JSON and CSV files under data/.
 Output: readings, sensor details, UTC times and units. See docs/data_format.md.
@@ -111,6 +111,8 @@ class AirQualityDataset:
         longitudes = np.asarray(longitudes, dtype=np.float64)
         if latitudes.shape != (sensor_count,) or longitudes.shape != (sensor_count,):
             raise SchemaError("latitudes/longitudes must each have one value per sensor")
+        if not np.isfinite(latitudes).all() or not np.isfinite(longitudes).all():
+            raise SchemaError("latitude/longitude must be finite")
         if np.any(np.abs(latitudes) > 90) or np.any(np.abs(longitudes) > 180):
             raise SchemaError("latitude/longitude out of range")
 
@@ -119,12 +121,14 @@ class AirQualityDataset:
             raise SchemaError("timestamps must be timezone-aware UTC")
         if len(timestamps) != hour_count:
             raise SchemaError(f"{len(timestamps)} timestamps but values has L={hour_count}")
-        if not timestamps.is_monotonic_increasing or timestamps.has_duplicates:
+        if timestamps.hasnans or not timestamps.is_monotonic_increasing or timestamps.has_duplicates:
             raise SchemaError("timestamps must be strictly increasing")
 
         feature_names = list(feature_names)
         if len(feature_names) != feature_count:
             raise SchemaError(f"{len(feature_names)} feature names but values has F={feature_count}")
+        if len(set(feature_names)) != feature_count:
+            raise SchemaError("feature names must be unique")
         missing_units = [name for name in feature_names if name not in units]
         if missing_units:
             raise SchemaError(f"no unit given for features: {missing_units}")
@@ -178,10 +182,58 @@ class AirQualityDataset:
 
     def __repr__(self) -> str:
         sensor_count, hour_count, feature_count = self.shape
+        coverage = f"{self.timestamps[0]} .. {self.timestamps[-1]}" if hour_count else "no timestamps"
         return (
             f"AirQualityDataset(source={self.source!r}, sensors={sensor_count}, "
             f"hours={hour_count}, features={feature_count}, "
-            f"{self.timestamps[0]} .. {self.timestamps[-1]})"
+            f"{coverage})"
+        )
+
+    def __str__(self) -> str:
+        """Describe source, dimensions, UTC coverage and missing readings."""
+        sensor_count, hour_count, feature_count = self.shape
+        coverage = f"{self.timestamps[0]} to {self.timestamps[-1]}" if hour_count else "empty"
+        missing = int(np.isnan(self.values).sum())
+        return (
+            f"{self.source}: {sensor_count} sensors, {hour_count} timestamps, "
+            f"{feature_count} features\nUTC coverage: {coverage}\n"
+            f"Missing readings: {missing}/{self.values.size}"
+        )
+
+    def __add__(self, other: object) -> AirQualityDataset:
+        """Join time coverage for the same source, sensors and measurements.
+
+        Align sensor/feature order by name. Keep identical overlapping hours once;
+        reject conflicting values, including a missing versus populated reading.
+        Return independent arrays with the sorted union of observed timestamps.
+        """
+        if not isinstance(other, AirQualityDataset):
+            return NotImplemented
+        if self.source != other.source:
+            raise SchemaError("Dataset addition requires the same source")
+        if set(self.sensor_ids) != set(other.sensor_ids):
+            raise SchemaError("Dataset addition requires the same sensor IDs")
+        if set(self.feature_names) != set(other.feature_names) or self.units != other.units:
+            raise SchemaError("Dataset addition requires matching features and units")
+        sensor_order = [other.sensor_index(sensor_id) for sensor_id in self.sensor_ids]
+        feature_order = [other.feature_index(name) for name in self.feature_names]
+        if (not np.array_equal(self.latitudes, other.latitudes[sensor_order])
+                or not np.array_equal(self.longitudes, other.longitudes[sensor_order])):
+            raise SchemaError("Dataset addition requires matching sensor coordinates")
+        right_values = other.values[sensor_order][:, :, feature_order]
+        overlap = self.timestamps.intersection(other.timestamps)
+        if len(overlap):
+            left_overlap = self.values[:, self.timestamps.get_indexer(overlap), :]
+            right_overlap = right_values[:, other.timestamps.get_indexer(overlap), :]
+            if not np.array_equal(left_overlap, right_overlap, equal_nan=True):
+                raise SchemaError("Conflicting readings at overlapping timestamps")
+        timestamps = self.timestamps.union(other.timestamps).sort_values()
+        values = np.full((self.shape[0], len(timestamps), self.shape[2]), np.nan)
+        values[:, timestamps.get_indexer(self.timestamps), :] = self.values
+        values[:, timestamps.get_indexer(other.timestamps), :] = right_values
+        return AirQualityDataset(
+            values, self.sensor_ids, self.latitudes.copy(), self.longitudes.copy(),
+            timestamps, self.feature_names, self.units, self.source,
         )
 
     @classmethod
@@ -251,11 +303,12 @@ class AirQualityDataset:
 
     @classmethod
     def from_epa_hourly_csv(cls, path: str | Path) -> AirQualityDataset:
-        """Read legacy hourly EPA PM2.5 data for parameter 88101.
+        """Read a small hourly EPA PM2.5 table for parameter 88101.
 
         Site IDs combine state, county and site codes. Times use Date GMT and Time GMT.
         Average records at the same site and hour. Missing hours stay as NaN.
-        Use read_epa_daily_zip for the current daily files instead.
+        Use read_epa_hourly_zip to filter national ZIPs before preprocessing.
+        Use read_epa_daily_zip for the separate daily files.
         """
         # Check the header before loading a potentially large file.
         header = pd.read_csv(path, dtype=str, nrows=0)
@@ -316,4 +369,4 @@ if __name__ == "__main__":
     data_folder = Path(__file__).resolve().parents[2] / "data"
     purpleair = AirQualityDataset.from_purpleair(data_folder / "PurpleAirSF-1H")
     print(purpleair)
-    print("Run python code/main.py to also load the five EPA 2022 daily ZIPs.")
+    print("Run python code/main.py to also load the eight EPA daily and hourly ZIPs.")

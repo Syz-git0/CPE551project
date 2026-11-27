@@ -10,6 +10,7 @@ import pandas as pd
 
 from .dataset import SchemaError
 
+# Official download names; local archive names come from epa_source_inventory.md.
 EPA_DAILY_FILES = {
     "County AQI": "daily_aqi_by_county_2022.zip",
     "PM2.5 FRM/FEM Mass": "daily_88101_2022.zip",

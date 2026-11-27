@@ -5,9 +5,9 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from airquality import AirQualityDataset, SchemaError, read_epa_daily_zip
+from airquality import AirQualityDataset, SchemaError, read_epa_daily_zip, read_epa_file_names
 
-DATA_FOLDER = Path(__file__).resolve().parents[1] / "data" / "EPA2022"
+DATA_FOLDER = Path(__file__).resolve().parents[1] / "data" / "epa"
 
 
 def daily_row(**overrides) -> dict:
@@ -127,7 +127,8 @@ def test_hourly_loader_rejects_daily_zip(tmp_path):
     ("daily_86101_2022.zip", 0),
 ])
 def test_real_daily_files(filename, expected_rows):
-    path = DATA_FOLDER / filename
+    archive_name = read_epa_file_names()[filename.replace(".zip", ".csv")]
+    path = DATA_FOLDER / archive_name
     if not path.exists():
         pytest.skip("EPA daily ZIP missing")
     frame = read_epa_daily_zip(path)
