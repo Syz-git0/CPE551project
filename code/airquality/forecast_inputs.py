@@ -1,14 +1,9 @@
-"""Portable demonstration adapter for the agreed numeric feature tables.
-
-Group 21, Shengyong Zhang. This adapter can be replaced by Christina's feature
-producer while keeping the public forecasting interface unchanged. Source
-observations are preserved; usable model features apply basic validity masks.
-"""
+"""Build causal features and separate targets."""
 
 import numpy as np
 import pandas as pd
 
-from .dataset import AirQualityDataset, SchemaError
+from .dataset import AirQualityDataset, SchemaError, PURPLEAIR_UNITS
 from .forecast_schema import FEATURE_KEYS, metadata, validate_features, validate_rows
 
 EXPERIMENT_SPLITS = {
@@ -25,12 +20,10 @@ def _utc_boundary(value):
 
 def prepare_forecast_inputs(dataset: AirQualityDataset, *, end=None,
                             neighbor_count: int = 5) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Return features, separate hourly targets and raw persistence observations.
-
-    Hours absent from the dataset are reintroduced as NaN before lags or rolling
-    statistics. Windows require all six/24 valid readings. end is exclusive and
-    lets the validation demo avoid constructing test-period labels entirely.
-    """
+    """Build causal features and separate labels; keep missing hours as NaN."""
+    for name in ("pm2.5_atm", "humidity", "temperature", "pressure"):
+        if name in dataset.feature_names and dataset.units[name] != PURPLEAIR_UNITS[name]:
+            raise SchemaError(f"Forecast input {name} requires {PURPLEAIR_UNITS[name]}")
     times = dataset.timestamps
     if len(times) == 0 or not times.equals(times.floor("h")):
         raise SchemaError("Forecast input preparation requires nonempty UTC hourly observations")
@@ -111,7 +104,7 @@ def prepare_forecast_inputs(dataset: AirQualityDataset, *, end=None,
 
 def chronological_split(features: pd.DataFrame, targets: pd.DataFrame, *,
                          start, end) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Select origins and targets inside [start, end), purging crossing labels."""
+    """Keep origins and targets inside [start, end)."""
     validate_features(features)
     validate_rows(targets, value_column="observed")
     start, end = _utc_boundary(start), _utc_boundary(end)

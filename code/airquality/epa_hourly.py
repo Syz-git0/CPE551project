@@ -1,4 +1,4 @@
-"""Read and filter national EPA hourly ZIPs in chunks, without extracting CSVs."""
+"""Filter EPA hourly ZIPs in chunks."""
 
 from pathlib import Path
 
@@ -11,13 +11,7 @@ def read_epa_hourly_zip(
     path: str | Path, *, state_code: str | None = "06",
     county_code: str | None = "075", chunksize: int = 100_000,
 ) -> pd.DataFrame:
-    """Return selected PM2.5 records with an added timezone-aware utc column.
-
-    Default to San Francisco County. Keep codes, POC and measurement-method
-    information, including separate records from different instruments.
-    Preserve original observation times, including readings at minute :26.
-    No resampling, averaging or alignment to PurpleAir happens here.
-    """
+    """Read selected records with UTC times; keep instruments and off-hour readings."""
     path = Path(path)
     if path.suffix.lower() != ".zip":
         raise SchemaError("EPA hourly input must be a ZIP file")

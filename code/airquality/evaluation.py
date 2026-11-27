@@ -1,9 +1,4 @@
-"""Calculate paired forecast errors without filling or dropping observations.
-
-Group 21, Shengyong Zhang. Inputs are aligned one-dimensional numeric values.
-Outputs are MAE and RMSE in the input units. See docs/evaluation.md.
-Dependencies: numpy and pandas.
-"""
+"""Score forecasts on shared valid cases."""
 
 from numbers import Real
 from collections import Counter
@@ -39,7 +34,7 @@ def _numeric_values(values, name: str) -> np.ndarray:
 
 
 def _absolute_errors(observed, predicted) -> np.ndarray:
-    """Check pair identity before subtracting values in their supplied order."""
+    """Validate pairs and calculate absolute errors."""
     if isinstance(observed, pd.Series) and isinstance(predicted, pd.Series):
         if not observed.index.equals(predicted.index):
             raise ValueError("observed and predicted Series must have identical indexes")
@@ -55,14 +50,7 @@ def _absolute_errors(observed, predicted) -> np.ndarray:
 
 
 def mean_absolute_error(observed, predicted) -> float:
-    """Return mean absolute error for aligned observations and predictions.
-
-    Accept numeric lists, NumPy vectors and numeric pandas Series. Two Series
-    must have identical indexes; other combinations are paired by position.
-    Negative predictions are retained. Inputs are never modified or filtered.
-    Raise TypeError for nonnumeric values and ValueError for invalid shape,
-    length, indexes, empty input, nonfinite values or unrepresentable errors.
-    """
+    """Return MAE for aligned, finite pairs; keep negative predictions."""
     errors = _absolute_errors(observed, predicted)
     largest_error = float(errors.max())
     if largest_error == 0:
@@ -72,7 +60,7 @@ def mean_absolute_error(observed, predicted) -> float:
 
 
 def root_mean_squared_error(observed, predicted) -> float:
-    """Return root mean squared error using the same input rules as MAE."""
+    """Return RMSE using the MAE input rules."""
     errors = _absolute_errors(observed, predicted)
     largest_error = float(errors.max())
     if largest_error == 0:
@@ -84,14 +72,7 @@ def root_mean_squared_error(observed, predicted) -> float:
 
 def evaluate_forecasts(model_predictions: pd.DataFrame, persistence_predictions: pd.DataFrame,
                        targets: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Return aligned records and scores, including common exclusions and reasons.
-
-    Persistence rows define the requested candidate schedule. All model methods
-    use one shared valid mask for each sensor/horizon. Missing model rows are
-    excluded for every method. Finite negative model predictions are retained;
-    observed and persistence concentrations must be finite and nonnegative.
-    Reason counts may overlap when one candidate has multiple invalid inputs.
-    """
+    """Score shared valid cases; retain exclusion reasons and negative predictions."""
     validate_rows(persistence_predictions, value_column="baseline_prediction")
     validate_rows(targets, value_column="observed")
     if not isinstance(model_predictions, pd.DataFrame) or "model_name" not in model_predictions:

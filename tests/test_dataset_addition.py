@@ -1,4 +1,4 @@
-"""Check time concatenation, metadata compatibility and independent results."""
+"""Test dataset addition."""
 
 import numpy as np
 import pandas as pd

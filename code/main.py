@@ -1,7 +1,4 @@
-"""Load PurpleAir and the eight EPA ZIPs in Christina's source inventory.
-
-Run python code/main.py after pulling the repository data.
-"""
+"""Load packaged data and show comparisons."""
 
 from pathlib import Path
 import argparse
@@ -17,7 +14,7 @@ from airquality.preprocessing import (
 
 
 def load_project_data(data_folder: Path | None = None) -> tuple[AirQualityDataset, pd.DataFrame, pd.DataFrame]:
-    """Load packaged observations using a reusable path relative to this project."""
+    """Load packaged project data."""
     if data_folder is None:
         data_folder = Path(__file__).resolve().parents[1] / "data"
     purpleair = AirQualityDataset.from_purpleair(data_folder / "PurpleAirSF-1H")
@@ -50,10 +47,12 @@ def load_project_data(data_folder: Path | None = None) -> tuple[AirQualityDatase
 
 
 def main() -> None:
-    """Show provisional comparisons and an independent historical replay."""
+    """Show provisional comparisons and replay."""
     parser = argparse.ArgumentParser(description="Load and compare the supplied air quality observations")
     parser.add_argument("--feature", choices=["pm2.5_atm", "pm2.5_alt", "pm2.5_cf_1"], default="pm2.5_atm")
     parser.add_argument("--sensor-id", help="PurpleAir sensor ID, defaulting to the closest sensor")
+    parser.add_argument("--output", type=Path, default=Path("outputs/prepared_data"),
+                        help="Directory for cleaned CSV tables and metadata sidecars")
     args = parser.parse_args()
     purpleair, hourly_epa, daily_reference = load_project_data()
     overlap = hourly_overlap_summary(purpleair, hourly_epa, feature=args.feature)
@@ -64,6 +63,9 @@ def main() -> None:
         daily, daily_reference, sample_duration="24-HR BLK AVG",
         pollutant_standard="PM25 24-hour 2012",
     )
+    from airquality.data_io import export_prepared_tables
+    export_prepared_tables(hourly, daily, comparison, args.output)
+    print(f"Saved cleaned tables and metadata to {args.output}")
     print(f"Provisional overlap with current SF ZIPs: {overlap['overlapping_epa_timestamps']} timestamps")
     print(f"EPA finite nonnegative unqualified hours in this interval: {overlap['epa_valid_hours']}")
     correlations = overlap["correlations_by_epa_shift_hours"]

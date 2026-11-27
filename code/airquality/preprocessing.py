@@ -1,8 +1,4 @@
-"""Prepare provisional hourly and local-standard-day PM2.5 comparisons.
-
-Keep raw hourly observations. Select one EPA monitor stream explicitly and
-reuse Christina's concentration averaging and 2024 AQI conversion functions.
-"""
+"""Prepare hourly and daily PM2.5 comparisons."""
 
 from datetime import timedelta, timezone
 
@@ -16,11 +12,7 @@ from .dataset import AirQualityDataset, EPA_UNIT_TEXT, SchemaError
 def hourly_overlap_summary(
     purpleair: AirQualityDataset, epa: pd.DataFrame, *, feature: str,
 ) -> dict:
-    """Count current-file overlap and inspect shifts against nearby sensor medians.
-
-    For the clock diagnostic, use twelve nearest sensors and 0–500 ug/m3 values.
-    Correlation supports a provisional clock check and cannot confirm its origin.
-    """
+    """Count overlap and compare nearby sensor shifts; dates remain provisional."""
     selected = prepare_epa_hourly(epa)
     positions = purpleair.feature_index(feature)
     coordinates = epa.loc[(epa["State Code"] == "06") & (epa["County Code"] == "075")
@@ -56,11 +48,7 @@ def hourly_overlap_summary(
 def prepare_epa_hourly(
     frame: pd.DataFrame, *, site_id: str = "06-075-0005", poc: str = "3",
 ) -> pd.DataFrame:
-    """Select a PM2.5 stream and expose raw values, quality flags and UTC gaps.
-
-    Finite nonnegative unqualified readings are valid under this initial policy.
-    Duplicate or off-hour timestamps require an explicit preprocessing decision.
-    """
+    """Select one PM2.5 stream; retain raw values and validity flags."""
     sites = frame["State Code"] + "-" + frame["County Code"] + "-" + frame["Site Num"]
     selected = frame.loc[(sites == site_id) & (frame["POC"] == poc)].copy()
     if selected.empty:
@@ -91,11 +79,7 @@ def prepare_hourly_comparison(
     purpleair: AirQualityDataset, epa: pd.DataFrame, *, sensor_id: str,
     feature: str, site_id: str = "06-075-0005", poc: str = "3",
 ) -> pd.DataFrame:
-    """Retain each PurpleAir hour and attach the selected EPA UTC observation.
-
-    The caller selects the sensor and PM2.5 measurement definition. Pairing is
-    provisional while the PurpleAir timeline remains unconfirmed.
-    """
+    """Align PurpleAir with selected EPA hours; dates remain provisional."""
     if feature not in {"pm2.5_alt", "pm2.5_atm", "pm2.5_cf_1"} or purpleair.units[feature] != "ug/m3":
         raise SchemaError("Select a PurpleAir PM2.5 mass feature in ug/m3")
     times = purpleair.timestamps
@@ -137,11 +121,7 @@ def daily_concentrations(
     hourly: pd.DataFrame, *, local_standard_offset_hours: int = -8,
     min_valid_hours: int = 24,
 ) -> pd.DataFrame:
-    """Summarize each fixed-offset standard day with explicit valid-hour counts.
-
-    The initial SF policy uses UTC-08 throughout the year and 24 valid hours.
-    A caller may choose another completeness threshold from 1 to 24.
-    """
+    """Calculate fixed-offset daily means and valid-hour counts."""
     if isinstance(min_valid_hours, bool) or not isinstance(min_valid_hours, int) or not 1 <= min_valid_hours <= 24:
         raise ValueError("min_valid_hours must be an integer from 1 to 24")
     times = pd.DatetimeIndex(hourly.index)
@@ -186,11 +166,7 @@ def compare_daily_pm25(
     pollutant_standard: str | None, event_type: str | None = None,
     site_id: str = "06-075-0005", poc: str = "3",
 ) -> pd.DataFrame:
-    """Join daily concentrations to one explicitly selected EPA summary type.
-
-    Report source AQI alongside the labelled project 2024 AQI. Source AQI's
-    breakpoint basis requires verification before interpreting AQI differences.
-    """
+    """Join daily EPA values; retain source and project AQI separately."""
     sites = reference["State Code"] + "-" + reference["County Code"] + "-" + reference["Site Num"]
     selected = reference.loc[(sites == site_id) & (reference["POC"] == poc)
                              & reference["Sample Duration"].eq(sample_duration)].copy()

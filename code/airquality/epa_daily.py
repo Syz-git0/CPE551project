@@ -1,8 +1,4 @@
-"""Read EPA daily ZIP files without extracting CSV copies.
-
-Return a table with the original columns and local dates. Keep separate
-instruments, standards, event types and speciation parameters for preprocessing.
-"""
+"""Read EPA daily ZIPs."""
 
 from pathlib import Path
 
@@ -10,7 +6,7 @@ import pandas as pd
 
 from .dataset import SchemaError
 
-# Official download names; local archive names come from epa_source_inventory.md.
+# Local names follow epa_source_inventory.md.
 EPA_DAILY_FILES = {
     "County AQI": "daily_aqi_by_county_2022.zip",
     "PM2.5 FRM/FEM Mass": "daily_88101_2022.zip",
@@ -24,13 +20,7 @@ def read_epa_daily_zip(
     path: str | Path, *, state_code: str | None = "06",
     county_code: str | None = "075", chunksize: int = 100_000,
 ) -> pd.DataFrame:
-    """Read daily AQI or pollutant records, defaulting to San Francisco County.
-
-    Pass None for a geographic code to disable that filter. Codes stay as
-    strings, dates have no time zone, and measurement columns become numeric.
-    An unmatched county returns an empty table with the original columns.
-    Validation of dates and numbers applies to the selected records.
-    """
+    """Read selected county records; retain local dates and instrument fields."""
     path = Path(path)
     if path.suffix.lower() != ".zip":
         raise SchemaError("EPA daily input must be a ZIP file")

@@ -1,11 +1,4 @@
-"""Load PurpleAir and small hourly EPA subsets into AirQualityDataset.
-
-Input: NumPy, JSON and CSV files under data/.
-Output: readings, sensor details, UTC times and units. See docs/data_format.md.
-Dependencies: numpy and pandas.
-
-Missing values stay as NaN. Outliers are left for preprocessing.
-"""
+"""Load PurpleAir and EPA data; retain NaNs."""
 
 from __future__ import annotations
 
@@ -15,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# Assumed start based on the earlier EPA comparison; awaiting author confirmation.
+# Provisional start; awaiting author confirmation.
 PURPLEAIR_START_UTC = pd.Timestamp("2021-10-01 00:00:00", tz="UTC")
 
 # Keep this order aligned with the third axis of data.npy.
@@ -85,12 +78,7 @@ class SchemaError(ValueError):
 
 
 class AirQualityDataset:
-    """Store readings with shape (sensors, hours, features).
-
-    sensor_ids, latitudes and longitudes follow the same sensor order.
-    timestamps uses UTC. feature_names and units describe each feature.
-    source identifies the dataset.
-    """
+    """Readings shaped (sensors, hours, features), with aligned metadata."""
 
     def __init__(
         self, values, sensor_ids, latitudes, longitudes, timestamps,
@@ -148,7 +136,7 @@ class AirQualityDataset:
         return self.values.shape
 
     def feature_index(self, name: str) -> int:
-        """Find a feature position, or raise KeyError if the name is missing."""
+        """Find a feature; raise KeyError if missing."""
         try:
             return self.feature_names.index(name)
         except ValueError:
@@ -201,12 +189,7 @@ class AirQualityDataset:
         )
 
     def __add__(self, other: object) -> AirQualityDataset:
-        """Join time coverage for the same source, sensors and measurements.
-
-        Align sensor/feature order by name. Keep identical overlapping hours once;
-        reject conflicting values, including a missing versus populated reading.
-        Return independent arrays with the sorted union of observed timestamps.
-        """
+        """Align sensors/features and join times; reject conflicting overlaps."""
         if not isinstance(other, AirQualityDataset):
             return NotImplemented
         if self.source != other.source:
@@ -238,11 +221,7 @@ class AirQualityDataset:
 
     @classmethod
     def from_purpleair(cls, folder: str | Path) -> AirQualityDataset:
-        """Read PurpleAir readings, sensor IDs and coordinates from a folder.
-
-        The files have no timestamps, so we assume hourly steps from PURPLEAIR_START_UTC.
-        See docs/purpleair_data.md for the time assumption and its limits.
-        """
+        """Load readings with assumed hourly dates; see docs/purpleair_data.md."""
         folder = Path(folder)
         for filename in ("IDs.json", "sensor_loc.csv"):
             if not (folder / filename).is_file():
@@ -281,7 +260,7 @@ class AirQualityDataset:
                 f"has {list(locations.columns)}"
             )
 
-        # All three files must use the same sensor order to match readings to coordinates.
+        # Match sensor order across all three files.
         sensor_ids = [str(int(sensor_id)) for sensor_id in sensor_ids]
         location_ids = [str(int(sensor_id)) for sensor_id in locations["sensor_index"]]
         if location_ids != sensor_ids:
@@ -303,13 +282,7 @@ class AirQualityDataset:
 
     @classmethod
     def from_epa_hourly_csv(cls, path: str | Path) -> AirQualityDataset:
-        """Read a small hourly EPA PM2.5 table for parameter 88101.
-
-        Site IDs combine state, county and site codes. Times use Date GMT and Time GMT.
-        Average records at the same site and hour. Missing hours stay as NaN.
-        Use read_epa_hourly_zip to filter national ZIPs before preprocessing.
-        Use read_epa_daily_zip for the separate daily files.
-        """
+        """Read hourly EPA 88101 data; average duplicate site-hours."""
         # Check the header before loading a potentially large file.
         header = pd.read_csv(path, dtype=str, nrows=0)
         missing_columns = [name for name in EPA_REQUIRED_COLUMNS if name not in header.columns]

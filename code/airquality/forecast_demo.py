@@ -1,4 +1,4 @@
-"""Run the public tree/persistence interfaces using packaged validation data."""
+"""Run tree and persistence validation."""
 
 import json
 from pathlib import Path
@@ -14,12 +14,7 @@ from .forecasting import fit_forecaster, predict_forecasts, predict_persistence
 
 def run_forecasting_demo(dataset: AirQualityDataset, *, output_folder: Path | None = None,
                           sensor_id: str = "147831", threads: int = 4) -> dict:
-    """Train once on January-August and compare only September-October 2022.
-
-    A common six-hour-bounded origin schedule matches the local comparison.
-    Boundary exclusions and missing/invalid evaluation cases are reported
-    separately. No modeltest import, checkpoint or deep-learning package is used.
-    """
+    """Train on January-August; validate on September-October only."""
     features, targets, observations = prepare_forecast_inputs(dataset, end=EXPERIMENT_SPLITS["validation"][1])
     train_features, train_targets = chronological_split(
         features, targets, start=EXPERIMENT_SPLITS["train"][0], end=EXPERIMENT_SPLITS["train"][1],

@@ -1,7 +1,4 @@
-"""Check data loading, sensor mapping and invalid input.
-
-Run python -m pytest from the project root. Skip real-data tests if files are missing.
-"""
+"""Check data loading, sensor mapping and invalid input."""
 
 import json
 from pathlib import Path

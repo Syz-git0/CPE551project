@@ -45,6 +45,12 @@ If an input is missing, fetch the supplied repository files. Do not replace an S
 
 The main command reports each archive, overlap and quality counts, daily comparison counts, and an eight-step replay. With the default sensor `147831` and `pm2.5_atm`, the packaged snapshot has 13,229 shared timestamps, 12,430 valid hourly pairs, and 350 valid PurpleAir/reference daily pairs among 361 selected reference dates. PurpleAir timestamps remain provisional. Differences between measurement definitions and calibrations remain unresolved.
 
+It also saves the hourly alignment, daily concentrations and reference comparison
+to `outputs/prepared_data/`. Each CSV has a `.metadata.json` file with row counts,
+measurement attributes, missing-value policy and a SHA-256 checksum. Source files
+are unchanged. Use `python code/main.py --output outputs/my_prepared_data` to select
+another output folder; rerunning replaces files in that folder.
+
 ## Verified environment
 
 The installed versions checked on 2026-11-18 are Python 3.14.7, NumPy 2.5.4, pandas 3.1.1, scikit-learn 1.9.1, matplotlib 3.11.2, folium 0.20.0, pytest 9.2.0 and ipykernel 7.4.0. `ipykernel` supplies the notebook kernel; VS Code supplies the notebook UI. No separate JupyterLab installation is required for that workflow.

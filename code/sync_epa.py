@@ -1,4 +1,4 @@
-"""Validate the eight EPA ZIPs supplied under data/epa/, without downloading copies."""
+"""Check packaged EPA ZIPs."""
 
 from pathlib import Path
 import zipfile
@@ -15,7 +15,7 @@ def check_epa_zip(path: Path, csv_name: str) -> None:
 
 
 def sync_epa_files(data_folder: Path, inventory_path: Path) -> None:
-    """Check packaged data; missing files must be obtained by pulling the repo."""
+    """Check packaged data; pull missing files from the repo."""
     for csv_name, archive_name in read_epa_file_names(inventory_path).items():
         path = data_folder / "epa" / archive_name
         if not path.is_file():

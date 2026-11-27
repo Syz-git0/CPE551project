@@ -1,4 +1,4 @@
-"""Check daily ZIP loading, county selection and daily schema validation."""
+"""Test epa daily."""
 
 from pathlib import Path
 

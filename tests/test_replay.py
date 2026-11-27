@@ -1,4 +1,4 @@
-"""Check chronological replay, elapsed-time expiry and window isolation."""
+"""Test replay."""
 
 import numpy as np
 import pandas as pd
