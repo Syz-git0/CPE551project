@@ -70,6 +70,62 @@ def main():
     daily = validator.prepare_daily(hourly_epa)
     comparison = validator.compare()
 
+    # Display the actual preprocessing outputs consumed by the validator.
+    required_columns = [
+        "purpleair_valid_hours",
+        "purpleair_daily_mean",
+        "purpleair_aqi_2024",
+        "epa_valid_hours",
+        "epa_daily_mean",
+        "epa_aqi_2024",
+    ]
+
+    missing_columns = set(required_columns).difference(daily.columns)
+    if missing_columns:
+        raise ValueError(
+            f"Daily preprocessing output is missing: {sorted(missing_columns)}"
+        )
+
+    if daily.attrs.get("aqi_version") != validator.aqi_version:
+        raise ValueError("Preprocessing and validator AQI versions differ.")
+
+    print("\nActual concentration/AQI integration results:")
+    print(f"Sensor: {validator.sensor_id}")
+    print(f"PurpleAir feature: {validator.feature}")
+    print("Daily period: fixed UTC-08 local-standard day")
+    print(f"Required valid hours: {validator.min_valid_hours}")
+    print(f"AQI version: {validator.aqi_version}")
+    print("PurpleAir timestamp status: provisional")
+
+    for source in ("purpleair", "epa"):
+        mean_column = f"{source}_daily_mean"
+        aqi_column = f"{source}_aqi_2024"
+        count_column = f"{source}_valid_hours"
+        eligible = daily[mean_column].notna()
+
+        if not eligible.any():
+            raise ValueError(
+                f"No eligible {source} daily averages are available "
+                "under the selected completeness policy."
+            )
+
+        if not daily.loc[eligible, count_column].eq(24).all():
+            raise ValueError(
+                f"{source} contains a daily mean without 24 valid hours."
+            )
+
+        if daily.loc[eligible, aqi_column].isna().any():
+            raise ValueError(
+                f"{source} contains an eligible mean without a derived AQI."
+            )
+
+        print(f"\n{source}: {int(eligible.sum())} eligible daily averages")
+        print(
+            daily.loc[
+                eligible, [count_column, mean_column, aqi_column]
+            ].head().to_string()
+        )
+
     print(f"Daily rows prepared: {len(daily)}")
     print(f"Comparison rows retained: {len(comparison)}")
 
