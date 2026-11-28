@@ -1,4 +1,4 @@
-"""Check inventory filenames and local synchronization without live downloads."""
+"""Test epa files."""
 
 import zipfile
 

@@ -1,4 +1,4 @@
-"""Validate the shared forecast tables without fitting or changing data."""
+"""Validate forecast tables and metadata."""
 
 from numbers import Integral
 
@@ -12,7 +12,7 @@ FEATURE_KEYS = ["sensor_id", "forecast_origin"]
 
 
 def validate_horizons(horizons) -> tuple[int, ...]:
-    """The initial public interface supports one-hour and six-hour targets."""
+    """Require one-hour or six-hour horizons."""
     try:
         values = tuple(horizons)
     except TypeError as error:
@@ -62,7 +62,7 @@ def validate_features(features: pd.DataFrame) -> pd.DataFrame:
 
 
 def validate_rows(frame: pd.DataFrame, *, value_column: str) -> pd.DataFrame:
-    """Check long forecast/target keys and their exact timestamp relationship."""
+    """Check keys and target-time offsets."""
     if not isinstance(frame, pd.DataFrame):
         raise TypeError("Forecast tables must be pandas DataFrames")
     required = [*FORECAST_KEYS, value_column]
@@ -85,7 +85,7 @@ def validate_rows(frame: pd.DataFrame, *, value_column: str) -> pd.DataFrame:
 
 
 def metadata(frame: pd.DataFrame) -> dict:
-    """Keep measurement identity explicit in serialized prediction outputs."""
+    """Return measurement metadata."""
     return {"units": "ug/m3", "target_feature": frame.attrs.get("target_feature", "pm2.5_atm"),
             "correction_status": frame.attrs.get("correction_status", "uncorrected"),
             "timestamp_status": frame.attrs.get("timestamp_status", "provisional")}

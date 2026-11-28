@@ -1,9 +1,4 @@
-"""Public DataFrame interfaces for tree forecasts and strict persistence.
-
-Group 21, Shengyong Zhang. Hourly outputs are PM2.5 concentrations, not AQI.
-Inputs follow docs/forecasting_interface.md. Dependencies: numpy, pandas,
-scikit-learn. Chronos/graph experiments remain separate under modeltest/.
-"""
+"""Tree and persistence DataFrame API."""
 
 from dataclasses import dataclass
 from numbers import Integral
@@ -21,7 +16,7 @@ from .timing import timed
 
 @dataclass
 class FittedForecaster:
-    """Independent horizon estimators and the exact training feature contract."""
+    """Horizon models, feature schema and training metadata."""
     estimators: dict
     feature_names: tuple[str, ...]
     horizons: tuple[int, ...]
@@ -43,13 +38,7 @@ def _select_training(features, targets, horizon):
 def fit_forecaster(train_features: pd.DataFrame, train_targets: pd.DataFrame, *, model_name: str,
                    validation_features=None, validation_targets=None,
                    horizons=(1, 6), random_state: int = 42) -> FittedForecaster:
-    """Fit tree models on supplied training rows; optionally score later validation.
-
-    The caller selects chronological splits before calling. The function checks
-    that validation origins follow every training feature and target timestamp.
-    Feature generation must already be causal; arbitrary feature provenance
-    cannot be established from a numeric table. No imputation/scaling is fitted.
-    """
+    """Fit tree models; require later validation and caller-supplied causal features."""
     if model_name in {"chronos", "graph"}:
         raise NotImplementedError("The public DataFrame adapter currently supports tree; other models remain local experiments")
     if model_name != "tree":
@@ -113,7 +102,7 @@ def fit_forecaster(train_features: pd.DataFrame, train_targets: pd.DataFrame, *,
 @timed
 def predict_forecasts(model: FittedForecaster, features: pd.DataFrame,
                       forecast_origins: pd.MultiIndex, *, horizons=(1, 6)) -> pd.DataFrame:
-    """Predict selected sensor/origin keys without reading any target labels."""
+    """Predict requested origins without reading targets."""
     if not isinstance(model, FittedForecaster):
         raise TypeError("model must be returned by fit_forecaster")
     validate_features(features)
@@ -154,12 +143,7 @@ def predict_forecasts(model: FittedForecaster, features: pd.DataFrame,
 @timed
 def predict_persistence(observations: pd.DataFrame, forecast_origins: pd.MultiIndex, *,
                         horizons=(1, 6), max_age_hours: int = 0) -> pd.DataFrame:
-    """Default: require a valid concentration exactly at the forecast origin.
-
-    Missing/negative/nonfinite origin readings produce unavailable records.
-    A positive explicit age limit enables bounded reuse of older valid readings;
-    this option never fills feature gaps or accesses a future measurement.
-    """
+    """Repeat the origin reading; allow older readings only with a positive age limit."""
     if not isinstance(observations, pd.DataFrame):
         raise TypeError("observations must be a pandas DataFrame")
     validate_index(observations.index, time_name="utc")

@@ -1,4 +1,4 @@
-"""Log elapsed time and outcome without changing a function's result or error."""
+"""Log runtime and preserve results and errors."""
 
 from functools import wraps
 import logging
@@ -8,7 +8,7 @@ LOGGER = logging.getLogger(__name__)
 
 
 def timed(function):
-    """Use perf_counter and preserve both function metadata and original errors."""
+    """Log runtime and preserve function metadata and errors."""
     @wraps(function)
     def wrapper(*args, **kwargs):
         start = perf_counter()

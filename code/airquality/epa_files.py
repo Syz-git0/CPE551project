@@ -1,4 +1,4 @@
-"""Read archive names from Christina's EPA source inventory."""
+"""Locate packaged EPA files."""
 
 from pathlib import Path
 import re
@@ -9,7 +9,7 @@ INVENTORY_PATH = Path(__file__).resolve().parents[2] / "epa_inventory" / "epa_so
 
 
 def read_epa_file_names(path: str | Path = INVENTORY_PATH) -> dict[str, str]:
-    """Map supplied CSV names to ZIP names, excluding national hourly sources."""
+    """Map supplied CSV names to ZIPs."""
     text = Path(path).read_text(encoding="utf-8").split("## 2.", 1)[0]
     pattern = r"\[\d+\]\s*`\s*([^`]+?\.zip)\s*`[^\n]*?`\s*([^`]+?\.csv)\s*`"
     file_names = {}

@@ -1,9 +1,4 @@
-"""Replay aligned historical observations using a bounded hourly deque.
-
-Group 21, Shengyong Zhang. Inputs are UTC hourly preprocessing tables.
-Outputs retain raw values and validity flags; no forecast model is required.
-Dependencies: collections, dataclasses, pandas.
-"""
+"""Replay hourly observations through a bounded queue."""
 
 from collections import deque
 from collections.abc import Iterator
@@ -24,11 +19,7 @@ class ReplayWindow:
 
 
 def chronological_replay(hourly: pd.DataFrame) -> Iterator[tuple[pd.Timestamp, dict]]:
-    """Yield one observation at a time, rejecting ambiguous time order.
-
-    Validation runs when iteration starts. Missing values and gaps are preserved;
-    callers must not treat the row count as proof of continuous coverage.
-    """
+    """Yield ordered observations, preserving missing values and gaps."""
     if not isinstance(hourly, pd.DataFrame):
         raise TypeError("hourly must be a pandas DataFrame")
     times = hourly.index
@@ -45,12 +36,7 @@ def chronological_replay(hourly: pd.DataFrame) -> Iterator[tuple[pd.Timestamp, d
 
 
 def rolling_replay(hourly: pd.DataFrame, *, window_hours: int = 6) -> Iterator[ReplayWindow]:
-    """Yield trailing windows covering (current - window_hours, current].
-
-    Expire old observations before appending the current one. At most window_hours
-    hourly records are retained; gaps shorten the queue rather than extending its
-    time coverage. Every returned DataFrame is separate from the queue and input.
-    """
+    """Yield independent windows in (current - window_hours, current]; expire by time."""
     if isinstance(window_hours, bool) or not isinstance(window_hours, int):
         raise TypeError("window_hours must be an integer")
     if window_hours < 1:

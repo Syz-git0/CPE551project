@@ -1,4 +1,4 @@
-"""Check time windows, monitor selection, quality masks and daily comparisons."""
+"""Test preprocessing."""
 
 import numpy as np
 import pandas as pd

@@ -41,6 +41,10 @@ splits are disabled. Full run instructions are in [forecasting.md](forecasting.m
 
 ## Missing data and reporting
 
+`prepare_forecast_inputs` requires PM2.5 in `ug/m3`, humidity in `percent`,
+temperature in `degF` and pressure in `millibar`. Incompatible units raise
+`SchemaError`; this adapter does not convert them automatically.
+
 Require complete requested averaging windows. Flag unavailable windows; do not
 shorten them or fill gaps. Models may handle NaN features explicitly.
 

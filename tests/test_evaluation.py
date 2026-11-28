@@ -1,4 +1,4 @@
-"""Check forecast metrics against hand calculations and pairing failures."""
+"""Test evaluation."""
 
 import numpy as np
 import pandas as pd

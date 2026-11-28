@@ -1,4 +1,4 @@
-"""Check public table contracts, causal features, strict persistence and exclusions."""
+"""Test forecasting."""
 
 import json
 import logging
@@ -78,6 +78,19 @@ def test_missing_hours_are_not_shortened_windows(dataset):
     features, _, observations = prepare_forecast_inputs(with_gap)
     assert np.isnan(features.loc[("147831", dataset.timestamps[40]), "pm25_mean_6h"])
     assert np.isnan(observations.loc[("147831", dataset.timestamps[37]), "concentration"])
+
+
+@pytest.mark.parametrize("feature, unit", [
+    ("pm2.5_atm", "mg/m3"), ("humidity", "fraction"),
+    ("temperature", "degC"), ("pressure", "pascal"),
+])
+def test_preparation_rejects_incompatible_measurement_units(dataset, feature, unit):
+    dataset.units[feature] = unit
+    original = dataset.values.copy()
+    with pytest.raises(SchemaError, match=f"Forecast input {feature} requires"):
+        prepare_forecast_inputs(dataset)
+    np.testing.assert_array_equal(dataset.values, original)
+    assert dataset.units[feature] == unit
 
 
 def test_split_purges_targets_at_validation_boundary(tables):

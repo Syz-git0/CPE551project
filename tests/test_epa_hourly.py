@@ -1,4 +1,4 @@
-"""Check hourly ZIP filtering and preservation of original UTC observations."""
+"""Test epa hourly."""
 
 import pandas as pd
 import pytest
