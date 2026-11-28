@@ -12,6 +12,7 @@ import pandas as pd
 
 from .aqi import AQI_BREAKPOINT_VERSION
 from .dataset import AirQualityDataset
+from .particulates import PM25FRM, PurpleAirPM25
 from .preprocessing import (
     prepare_hourly_comparison,
     daily_concentrations,
@@ -103,6 +104,12 @@ class AQIValidator:
         self.sample_duration = sample_duration
         self.pollutant_standard = pollutant_standard
         self.event_type = event_type
+        # Bind the selected streams to their measurement classes.
+        self.purpleair_measurement = PurpleAirPM25(
+            self.feature, self.dataset.units[self.feature]
+        )
+        self.reference_measurement = PM25FRM()
+        self.particulate_audit = None
 
         # The project's initial daily policy requires all 24 valid hours.
         self.min_valid_hours = 24
@@ -112,7 +119,111 @@ class AQIValidator:
         self.hourly_records = None
         self.daily_records = None
         self.comparison_records = None
+    def _validate_particulate_streams(self, epa_hourly):
+        """Validate selected readings through their particulate classes."""
+        self.purpleair_measurement.require_pm25_mass()
+        self.reference_measurement.require_pm25_mass()
 
+        if self.dataset.source != "PurpleAirSF-1H":
+            raise ValueError("Expected the loaded PurpleAirSF-1H dataset.")
+
+        sites = (
+            epa_hourly["State Code"] + "-"
+            + epa_hourly["County Code"] + "-"
+            + epa_hourly["Site Num"]
+        )
+        selected = epa_hourly.loc[
+            sites.eq(self.site_id) & epa_hourly["POC"].eq(self.poc)
+        ]
+
+        metadata = selected[
+            ["Parameter Code", "Units of Measure"]
+        ].drop_duplicates()
+
+        if len(metadata) != 1:
+            raise ValueError(
+                "Select one EPA parameter and unit combination."
+            )
+
+        epa_code = str(metadata.iloc[0]["Parameter Code"])
+        epa_units = metadata.iloc[0]["Units of Measure"]
+
+        if (
+            epa_code != self.reference_measurement.measurement_id
+            or epa_units != self.reference_measurement.units
+        ):
+            raise ValueError(
+                "EPA stream metadata is incompatible with the "
+                "selected particulate class."
+            )
+
+        hourly = self.hourly_records.copy(deep=True)
+        audit_rows = []
+
+        streams = [
+            (
+                "purpleair",
+                self.purpleair_measurement,
+                "PurpleAir",
+                self.feature,
+                self.dataset.units[self.feature],
+            ),
+            (
+                "epa",
+                self.reference_measurement,
+                "EPA",
+                epa_code,
+                epa_units,
+            ),
+        ]
+
+        for prefix, measurement, source, identifier, units in streams:
+            values = []
+            reasons = []
+
+            for value in hourly[f"{prefix}_raw"]:
+                try:
+                    validated = measurement.validate_measurement(
+                        value, source, identifier, units
+                    )
+                except (TypeError, ValueError) as error:
+                    values.append(float("nan"))
+                    reasons.append(str(error))
+                else:
+                    values.append(validated)
+                    reasons.append("")
+
+            validated_values = pd.Series(
+                values, index=hourly.index, dtype=float
+            )
+            class_valid = validated_values.notna()
+            previous_valid = (
+                hourly[f"{prefix}_valid"].fillna(False).astype(bool)
+            )
+            usable = previous_valid & class_valid
+
+            # Feed validated values into daily aggregation.
+            # Preserve raw readings and existing quality exclusions.
+            hourly[f"{prefix}_valid"] = usable
+            hourly[f"{prefix}_concentration"] = validated_values.where(usable)
+            hourly[f"{prefix}_particulate_reason"] = reasons
+
+            audit_rows.append({
+                "stream": prefix,
+                "measurement_class": type(measurement).__name__,
+                "measurement_id": identifier,
+                "units": units,
+                "aligned_hours": len(hourly),
+                "class_accepted_hours": int(class_valid.sum()),
+                "class_rejected_hours": int((~class_valid).sum()),
+                "other_quality_excluded_hours": int(
+                    (class_valid & ~previous_valid).sum()
+                ),
+                "used_hours": int(usable.sum()),
+            })
+
+        self.hourly_records = hourly
+        self.particulate_audit = pd.DataFrame(audit_rows)
     def prepare_daily(self, epa_hourly):
         """Align loaded EPA hours and aggregate fixed UTC-08 standard days.
 
@@ -130,6 +241,7 @@ class AQIValidator:
             site_id=self.site_id,
             poc=self.poc,
         )
+        self._validate_particulate_streams(epa_hourly)
         self.daily_records = daily_concentrations(
             self.hourly_records,
             local_standard_offset_hours=self.local_standard_offset_hours,
@@ -169,6 +281,12 @@ class AQIValidator:
         result["reference_site_id"] = self.site_id
         result["reference_poc"] = self.poc
         result["parameter_code"] = "88101"
+        result["purpleair_measurement_class"] = type(
+            self.purpleair_measurement
+        ).__name__
+        result["reference_measurement_class"] = type(
+            self.reference_measurement
+        ).__name__
         result["sample_duration"] = self.sample_duration
         result["pollutant_standard"] = self.pollutant_standard
         result["event_type"] = self.event_type
