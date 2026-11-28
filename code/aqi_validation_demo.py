@@ -69,6 +69,18 @@ def main():
 
     daily = validator.prepare_daily(hourly_epa)
     comparison = validator.compare()
+    print("\nParticulate classes consumed by the pipeline:")
+    print(validator.particulate_audit.to_string(index=False))
+
+    particulate_output = (
+        Path(__file__).resolve().parents[1]
+        / "outputs" / "aqi_validation"
+    )
+    particulate_output.mkdir(parents=True, exist_ok=True)
+    validator.particulate_audit.to_csv(
+        particulate_output / "particulate_class_usage.csv",
+        index=False,
+    )
 
     # Display the actual preprocessing outputs consumed by the validator.
     required_columns = [
