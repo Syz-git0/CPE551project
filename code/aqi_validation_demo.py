@@ -360,5 +360,22 @@ def main():
             ]
         ].head().to_string()
     )
+def run_cli():
+    """Run validation and report invalid inputs without a raw traceback."""
+    import sys
+
+    try:
+        main()
+    except (TypeError, ValueError) as error:
+        # Report the actual problem and return a failure exit status.
+        print(
+            f"AQI validation error ({type(error).__name__}): {error}",
+            file=sys.stderr,
+        )
+        return 2
+
+    return 0
+
+
 if __name__ == "__main__":
-    main()
+    raise SystemExit(run_cli())
