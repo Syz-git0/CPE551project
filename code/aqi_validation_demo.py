@@ -161,6 +161,191 @@ def main():
         reference_daily["Event Type"].value_counts(dropna=False).to_dict(),
     )
 
+    # Finalize daily comparisons using one common AQI breakpoint convention.
+    import numpy as np
+    from airquality.aqi import (
+        AQI_BREAKPOINT_VERSION,
+        convert_pm25_to_aqi,
+    )
 
+    records = comparison.copy(deep=True)
+
+    # The existing validator selects the reference site, instrument,
+    # parameter, sample duration, pollutant standard, and event treatment.
+    if validator.sample_duration not in {"24-HR BLK AVG", "24 HOUR"}:
+        raise ValueError("Daily comparisons require a 24-hour reference period.")
+
+    if validator.min_valid_hours != 24:
+        raise ValueError("These comparisons require 24 valid target hours.")
+
+    if daily.attrs.get("aqi_version") != AQI_BREAKPOINT_VERSION:
+        raise ValueError("Daily preprocessing uses a different AQI version.")
+
+    dates = pd.DatetimeIndex(records.index)
+    if (
+        dates.tz is not None
+        or dates.has_duplicates
+        or dates.isna().any()
+        or not dates.equals(dates.normalize())
+    ):
+        raise ValueError("Comparison dates must be unique local calendar dates.")
+
+    target_mean = pd.to_numeric(
+        records["purpleair_daily_mean"], errors="coerce"
+    )
+    reference_mean = pd.to_numeric(
+        records["epa_reference_mean"], errors="coerce"
+    )
+
+    target_valid = (
+        np.isfinite(target_mean)
+        & target_mean.ge(0)
+        & records["purpleair_valid_hours"].eq(24)
+    )
+    reference_valid = (
+        np.isfinite(reference_mean) & reference_mean.ge(0)
+    )
+
+    # Recalculate both sub-indices using the same project function/version.
+    # Do not assume the source-reported AQI used a particular breakpoint set.
+    records["purpleair_aqi_2024"] = pd.Series(
+        [
+            convert_pm25_to_aqi(float(value)) if valid else pd.NA
+            for value, valid in zip(target_mean, target_valid)
+        ],
+        index=records.index,
+        dtype="Int64",
+    )
+    records["epa_reference_aqi_2024"] = pd.Series(
+        [
+            convert_pm25_to_aqi(float(value)) if valid else pd.NA
+            for value, valid in zip(reference_mean, reference_valid)
+        ],
+        index=records.index,
+        dtype="Int64",
+    )
+
+    records["comparison_valid"] = target_valid & reference_valid
+    records["comparison_status"] = np.where(
+        records["comparison_valid"],
+        "eligible_provisional",
+        "unavailable",
+    )
+    records["status_reason"] = np.select(
+        [
+            ~target_valid,
+            ~reference_valid,
+        ],
+        [
+            "Target day lacks 24 valid concentrations",
+            "No valid compatible daily reference concentration",
+        ],
+        default="Matched under the provisional PurpleAir timeline",
+    )
+
+    # Record the exact daily period and original source unit labels.
+    records["period_start_utc"] = (
+        dates.tz_localize("UTC")
+        - pd.Timedelta(hours=validator.local_standard_offset_hours)
+    )
+    records["period_end_utc_exclusive"] = (
+        records["period_start_utc"] + pd.Timedelta(hours=24)
+    )
+    records["purpleair_source_units"] = dataset.units[feature]
+    records["epa_source_units"] = "Micrograms/cubic meter (LC)"
+    records["comparison_concentration_units"] = "ug/m3"
+    records["aqi_version"] = AQI_BREAKPOINT_VERSION
+    records["reference_aqi_basis"] = (
+        "Recalculated from EPA daily concentration using project breakpoints"
+    )
+    records["epa_reported_aqi_basis"] = "Not independently established"
+    records["comparison_scope"] = (
+        "Provisional, uncorrected PurpleAir sensor versus EPA reference station"
+    )
+
+    # Differences use matched daily concentrations and common-version AQI.
+    records["concentration_difference"] = (
+        target_mean - reference_mean
+    ).where(records["comparison_valid"])
+    records["pm25_aqi_difference_2024"] = (
+        records["purpleair_aqi_2024"]
+        - records["epa_reference_aqi_2024"]
+    ).where(records["comparison_valid"])
+
+    # Load county AQI separately. It is context, not the PM2.5 reference.
+    county = read_epa_daily_zip(
+        data_folder / "epa" / file_names["daily_aqi_by_county_2022.csv"]
+    ).copy()
+
+    county = county.loc[
+        pd.to_numeric(county["State Code"], errors="coerce").eq(6)
+        & pd.to_numeric(county["County Code"], errors="coerce").eq(75)
+    ].copy()
+
+    county_dates = pd.to_datetime(county["Date"], errors="raise")
+    if (
+        county_dates.dt.tz is not None
+        or county_dates.isna().any()
+        or county_dates.duplicated().any()
+        or not county_dates.equals(county_dates.dt.normalize())
+    ):
+        raise ValueError("County context requires unique local calendar dates.")
+
+    county.index = pd.DatetimeIndex(county_dates, name="local_date")
+    county_context = county[
+        ["AQI", "Category", "Defining Parameter", "Defining Site"]
+    ].rename(columns={
+        "AQI": "county_aqi",
+        "Category": "county_aqi_category",
+        "Defining Parameter": "county_defining_parameter",
+        "Defining Site": "county_defining_site",
+    })
+    county_context["county_aqi_role"] = "context_only"
+
+    records = records.join(county_context, how="left")
+    records["county_context_available"] = records["county_aqi"].notna()
+
+    eligible_records = records.loc[records["comparison_valid"]].copy()
+    if eligible_records.empty:
+        raise ValueError("No eligible daily comparison records were produced.")
+
+    output_folder = (
+        Path(__file__).resolve().parents[1] / "outputs" / "aqi_validation"
+    )
+    output_folder.mkdir(parents=True, exist_ok=True)
+
+    records.to_csv(
+        output_folder / "all_daily_comparisons.csv",
+        index_label="local_date",
+    )
+    eligible_records.to_csv(
+        output_folder / "valid_daily_comparisons.csv",
+        index_label="local_date",
+    )
+    county_context.to_csv(
+        output_folder / "county_aqi_context.csv",
+        index_label="local_date",
+    )
+
+    print("\nDaily comparison records exported:")
+    print(f"Eligible provisional comparisons: {len(eligible_records)}")
+    print(f"Unavailable comparison days: {len(records) - len(eligible_records)}")
+    print(f"County context dates: {len(county_context)}")
+    print(f"Output folder: {output_folder}")
+    print(
+        eligible_records[
+            [
+                "sensor_id",
+                "reference_site_id",
+                "reference_poc",
+                "purpleair_daily_mean",
+                "epa_reference_mean",
+                "purpleair_aqi_2024",
+                "epa_reference_aqi_2024",
+                "county_aqi",
+                "county_aqi_role",
+            ]
+        ].head().to_string()
+    )
 if __name__ == "__main__":
     main()
