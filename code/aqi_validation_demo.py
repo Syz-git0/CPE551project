@@ -208,21 +208,34 @@ def main():
 
     # Recalculate both sub-indices using the same project function/version.
     # Do not assume the source-reported AQI used a particular breakpoint set.
+        # Convert only eligible daily concentration averages using map().
+    # Preserve each date so missing days cannot shift the comparisons.
     records["purpleair_aqi_2024"] = pd.Series(
-        [
-            convert_pm25_to_aqi(float(value)) if valid else pd.NA
-            for value, valid in zip(target_mean, target_valid)
-        ],
-        index=records.index,
+        list(
+            map(
+                convert_pm25_to_aqi,
+                target_mean.loc[target_valid].tolist(),
+            )
+        ),
+        index=records.index[target_valid],
         dtype="Int64",
-    )
+    ).reindex(records.index)
+
     records["epa_reference_aqi_2024"] = pd.Series(
-        [
-            convert_pm25_to_aqi(float(value)) if valid else pd.NA
-            for value, valid in zip(reference_mean, reference_valid)
-        ],
-        index=records.index,
+        list(
+            map(
+                convert_pm25_to_aqi,
+                reference_mean.loc[reference_valid].tolist(),
+            )
+        ),
+        index=records.index[reference_valid],
         dtype="Int64",
+    ).reindex(records.index)
+
+    print(
+        f"\nmap() converted {int(target_valid.sum())} eligible PurpleAir "
+        f"daily averages and {int(reference_valid.sum())} eligible EPA "
+        "daily reference averages into PM2.5 AQI sub-indices."
     )
 
     records["comparison_valid"] = target_valid & reference_valid
