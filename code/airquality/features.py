@@ -290,9 +290,12 @@ def build_feature_tables(
             for position in positions
         ],
     })
- features = _add_weather_features(
+
+    features = _add_weather_features(
         features, dataset, str(sensor_id), origins
+    )
     return features, targets
+
 
 def _add_weather_features(features, dataset, sensor_id, origins):
     """Add origin-time environmental readings and explicit availability.
@@ -375,6 +378,8 @@ def _add_weather_features(features, dataset, sensor_id, origins):
         "precipitation",
     ]
     return result
+
+
 def main():
     """Build and export feature/target tables from actual packaged data."""
     parser = argparse.ArgumentParser(
