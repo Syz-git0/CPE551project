@@ -290,10 +290,91 @@ def build_feature_tables(
             for position in positions
         ],
     })
-
+ features = _add_weather_features(
+        features, dataset, str(sensor_id), origins
     return features, targets
 
+def _add_weather_features(features, dataset, sensor_id, origins):
+    """Add origin-time environmental readings and explicit availability.
 
+    Preserve source units. Missing, invalid, or unsupported measurements
+    remain NaN. No interpolation, future readings, or fabricated values
+    are used.
+    """
+    result = features.copy(deep=True)
+    expected_units = {
+        "humidity": "percent",
+        "temperature": "degF",
+        "pressure": "millibar",
+    }
+    coverage = {}
+    availability_columns = []
+
+    for name, expected_unit in expected_units.items():
+        values = np.full(len(origins), np.nan)
+        source_unit = dataset.units.get(name)
+        status = "not_in_dataset"
+
+        if name in dataset.feature_names:
+            status = "unsupported_units"
+
+            if source_unit == expected_unit:
+                status = "supported"
+                raw = dataset.series(sensor_id, name)
+                valid = pd.Series(
+                    np.isfinite(raw.to_numpy(dtype=float)),
+                    index=raw.index,
+                )
+
+                # Apply the basic checks used by existing preprocessing.
+                if name == "humidity":
+                    valid &= raw.between(0, 100)
+                elif name == "temperature":
+                    valid &= raw.ge(-459.67)
+                else:
+                    valid &= raw.gt(0)
+
+                # Match the exact forecast origin without filling gaps.
+                values = (
+                    raw.where(valid)
+                    .reindex(origins)
+                    .to_numpy(dtype=float)
+                )
+
+        available = np.isfinite(values)
+        result[name] = values
+
+        flag = f"{name}_available"
+        result[flag] = available.astype(float)
+        availability_columns.append(flag)
+
+        coverage[name] = {
+            "status": status,
+            "source_units": source_unit,
+            "expected_units": expected_unit,
+            "requested_origins": len(origins),
+            "available_origins": int(available.sum()),
+            "missing_or_invalid_origins": int((~available).sum()),
+            "coverage_fraction": float(available.mean()),
+        }
+
+    result["weather_available_count"] = (
+        result[availability_columns].sum(axis=1)
+    )
+    result["weather_complete"] = (
+        result["weather_available_count"].eq(3).astype(float)
+    )
+
+    result.attrs["weather_coverage"] = coverage
+    result.attrs["weather_time_policy"] = (
+        "exact forecast origin; no interpolation or future values"
+    )
+    result.attrs["unsupported_weather_fields"] = [
+        "wind_speed",
+        "wind_direction",
+        "precipitation",
+    ]
+    return result
 def main():
     """Build and export feature/target tables from actual packaged data."""
     parser = argparse.ArgumentParser(
@@ -331,6 +412,17 @@ def main():
     print("Separate target table:", targets.shape)
     print("Horizons:", sorted(targets["horizon_hours"].unique().tolist()))
     print("Selected neighbors:", len(features.attrs["neighbors"]))
+    print("Weather coverage at forecast origins:")
+    print(
+        pd.DataFrame.from_dict(
+            features.attrs["weather_coverage"],
+            orient="index",
+        ).to_string()
+    )
+    print(
+        "Unsupported weather fields:",
+        ", ".join(features.attrs["unsupported_weather_fields"]),
+    )
     print(features.head().to_string())
     print(targets.head().to_string(index=False))
     print("Output folder:", output_folder)
