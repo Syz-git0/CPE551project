@@ -25,6 +25,7 @@ def validate_horizons(horizons) -> tuple[int, ...]:
 
 
 def validate_times(values, name: str) -> pd.DatetimeIndex:
+    """Require UTC timestamps aligned to whole hours."""
     times = pd.DatetimeIndex(values)
     if str(times.tz) != "UTC" or times.hasnans or not times.equals(times.floor("h")):
         raise SchemaError(f"{name} must contain valid timezone-aware UTC hours")
@@ -32,6 +33,7 @@ def validate_times(values, name: str) -> pd.DatetimeIndex:
 
 
 def validate_index(index, *, time_name: str = "forecast_origin") -> pd.MultiIndex:
+    """Check the sensor and timestamp keys for valid, unique pairs."""
     if not isinstance(index, pd.MultiIndex) or list(index.names) != ["sensor_id", time_name]:
         raise SchemaError(f"Expected a MultiIndex named sensor_id and {time_name}")
     if index.has_duplicates:
@@ -43,6 +45,7 @@ def validate_index(index, *, time_name: str = "forecast_origin") -> pd.MultiInde
 
 
 def validate_features(features: pd.DataFrame) -> pd.DataFrame:
+    """Validate feature columns and the sensor and forecast-origin index."""
     if not isinstance(features, pd.DataFrame):
         raise TypeError("features must be a pandas DataFrame")
     validate_index(features.index)

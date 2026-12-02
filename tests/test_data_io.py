@@ -10,6 +10,7 @@ from airquality.data_io import export_prepared_tables
 
 
 def test_prepared_exports_preserve_missing_values_and_metadata(tmp_path):
+    """Round-trip exported tables and inspect nulls and their metadata."""
     times = pd.date_range("2022-01-01", periods=2, freq="h", tz="UTC", name="utc")
     hourly = pd.DataFrame({"concentration": [10., np.nan]}, index=times)
     hourly.attrs.update(units="ug/m3", timestamp_status="provisional")

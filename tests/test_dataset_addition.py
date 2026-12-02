@@ -23,6 +23,7 @@ def sample(start=0, count=3, **overrides):
 
 
 def test_addition_sorts_and_deduplicates_without_changing_inputs():
+    """Join overlapping segments in time order while preserving both inputs."""
     left, right = sample(2), sample(0)
     joined = left + right
     assert joined.shape == (2, 5, 2)
@@ -36,6 +37,7 @@ def test_addition_sorts_and_deduplicates_without_changing_inputs():
 
 
 def test_addition_aligns_sensor_and_feature_names():
+    """Align sensor and feature axes by name before combining arrays."""
     left, right = sample(0, 2), sample(2, 2)
     reordered = sample(2, 2, values=right.values[::-1, :, ::-1],
                        sensor_ids=["b", "a"], latitudes=right.latitudes[::-1],
@@ -50,12 +52,14 @@ def test_addition_aligns_sensor_and_feature_names():
     {"units": {"pm": "mg/m3", "humidity": "percent"}},
 ])
 def test_addition_rejects_incompatible_metadata(override):
+    """Reject segments with different sources, units or sensor metadata."""
     with pytest.raises(SchemaError):
         sample() + sample(3, **override)
 
 
 @pytest.mark.parametrize("replacement", [999, np.nan])
 def test_addition_rejects_conflicting_overlap(replacement):
+    """Reject disagreeing readings at a shared timestamp."""
     right = sample(2)
     right.values[0, 0, 0] = replacement
     with pytest.raises(SchemaError, match="Conflicting"):
@@ -63,6 +67,7 @@ def test_addition_rejects_conflicting_overlap(replacement):
 
 
 def test_addition_preserves_nan_overlap_and_timestamp_gaps():
+    """Retain missing readings and time gaps across a join."""
     left, right = sample(), sample()
     left.values[0, 0, 0] = right.values[0, 0, 0] = np.nan
     assert np.isnan((left + right).values[0, 0, 0])
@@ -72,6 +77,7 @@ def test_addition_preserves_nan_overlap_and_timestamp_gaps():
 
 
 def test_empty_dataset_and_invalid_operand():
+    """Exercise empty dataset joins and unsupported operand types."""
     empty = sample(0, 0)
     assert "empty" in str(empty)
     assert "no timestamps" in repr(empty)
@@ -87,5 +93,6 @@ def test_empty_dataset_and_invalid_operand():
     {"timestamps": pd.DatetimeIndex([pd.NaT], tz="UTC"), "values": np.zeros((2, 1, 2))},
 ])
 def test_ambiguous_metadata_is_rejected(override):
+    """Reject ambiguous sensor or feature identities."""
     with pytest.raises(SchemaError):
         sample(**override)

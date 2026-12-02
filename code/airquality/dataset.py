@@ -84,6 +84,7 @@ class AirQualityDataset:
         self, values, sensor_ids, latitudes, longitudes, timestamps,
         feature_names, units, source: str,
     ):
+        """Validate the reading array and store its sensor, time and feature axes."""
         values = np.asarray(values, dtype=np.float64)
         if values.ndim != 3:
             raise SchemaError(f"values must be 3-D (N, L, F); got ndim={values.ndim}")
@@ -169,6 +170,7 @@ class AirQualityDataset:
         })
 
     def __repr__(self) -> str:
+        """Summarize the dataset shape, source and time coverage."""
         sensor_count, hour_count, feature_count = self.shape
         coverage = f"{self.timestamps[0]} .. {self.timestamps[-1]}" if hour_count else "no timestamps"
         return (

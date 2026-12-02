@@ -1,0 +1,1 @@
+sensor_id,forecast_origin,target_time,horizon_hours,model_name,observed,baseline_prediction,model_prediction,evaluation_status,status_reason,model_status_reason,units,target_feature,correction_status,timestamp_status,split

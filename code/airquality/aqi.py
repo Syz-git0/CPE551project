@@ -1,16 +1,10 @@
-""" Concentration window averages and daily PM2.5 AQI conversion. 
+"""Average concentrations and calculate daily AQI.
 
-aqi.py Author: Christina Bennett Group 21, CPE551
-Units/Measurement: micrograms per cubic meter (ug/m^3).
-AQI version: EPA PM2.5 breakpoints are effective as of May 6, 2024. 
-Sources: https://www.epa.gov/system/files/documents/2024-02/pm-naaqs-air-quality-index-fact-sheet.pdf
-Calculation: https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P101AP0Q.txt
-
-These functions will support the forecast and validation pipeline by calculating
-concentration window averages and by converting daily PM2.5 concentrations into
-EPA AQI sub indices. Other modules will handle data loading, timestamp alignment,
-and predictive modeling training.
-"""
+Author: Christina Bennett, Group 21. Units: ug/m3.
+EPA PM2.5 breakpoints: May 6, 2024.
+Sources:
+https://www.epa.gov/system/files/documents/2024-02/pm-naaqs-air-quality-index-fact-sheet.pdf
+https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P101AP0Q.txt"""
 
 from collections import deque
 from collections.abc import Mapping, Set
@@ -21,7 +15,7 @@ from numbers import Integral, Real
 
 AQI_BREAKPOINT_VERSION = "EPA PM2.5 AQI, effective 2024-05-06"
 
-# The concentration endpoints are strings used to preserve the published decimal values.
+# Strings preserve exact decimal endpoints.
 # Each of the tuples contains: concentration low/high, AQI low/high.
 PM25_BREAKPOINTS = (
     ("0.0", "9.0", 0, 50),
@@ -34,12 +28,7 @@ PM25_BREAKPOINTS = (
 
 
 def _validated_concentration(value, name):
-    """Returns a finite nonnegative numeric value as a python float.
-
-    Raise TypeError for nonnumeric inputs or booleans, and raise ValueError for
-    negative, nonfinite, or unrepresentable values. This is a strict project
-    input policy, not a statement that all EPA source records are nonnegative.
-    """
+    """Return a finite, nonnegative float; reject invalid inputs."""
     if isinstance(value, bool) or not isinstance(value, (Real, Decimal)):
         raise TypeError(f"{name} must be numeric, not a string or boolean.")
     try:
@@ -52,27 +41,7 @@ def _validated_concentration(value, name):
 
 
 def calculate_window_average(readings, window):
-    """Returns the arithmetic mean of the latest `window` concentration samples.
-
-    Args:
-        readings: Finite ordered iterable, oldest to newest, of concentrations
-            in consistent units from one measurement stream.
-        window: Positive integer number of samples. Six samples mean six hours
-            only after the caller establishes one observation per hour.
-
-    Returns:
-        float: Mean of the selected samples, without AQI truncation or rounding.
-
-    Raises:
-        TypeError: Invalid window type, unordered/noniterable readings, or a
-            nonnumeric value in the selected window.
-        ValueError: Nonpositive window, insufficient samples, or selected
-            negative/nonfinite values.
-
-    The caller must select the correct times, check gaps and duplicates, and must
-    keep different sensors/parameters separate. This initial helper requires
-    a complete window; it does not implement a regulatory 18 of 24 hour rule.
-    """
+    """Average the latest window without rounding. Hourly coverage is caller-checked."""
     if isinstance(window, bool) or not isinstance(window, Integral):
         raise TypeError("window must be an integer number of samples.")
     if window <= 0:
@@ -92,7 +61,7 @@ def calculate_window_average(readings, window):
         for index, value in enumerate(selected)
     ]
     # Average decimal representations to avoid rounding each sample's division.
-    # This prevents repeated 15.9 readings from falling below 15.9 before AQI truncation. 
+    # Keep repeated 15.9 values exact before truncation.
     #Fix concentration averaging precision before AQI truncation
     with localcontext() as context:
         context.prec = 50
@@ -104,35 +73,7 @@ def calculate_window_average(readings, window):
 
 
 def convert_pm25_to_aqi(daily_average):
-    """Convert a daily PM2.5 concentration (ug/m^3) to its integer AQI sub index. 
-    Uses the EPA breakpoints effective May 6, 2024. Concentration is truncated
-    to one decimal place, interpolated, then rounded half up to an integer.
-    Above AQI 500, the final hazardous interval's slope is continued.
-
-    The caller supplies an already validated daily average for the appropriate
-    local-standard day. This function cannot verify coverage from one number.
-    A rolling 6-hour/24-hour trend is not automatically a calendar-day average.
-    This is not overall county AQI, a NowCast, or an individual-hour AQI.
-
-    Raises:
-        TypeError: daily_average is nonnumeric or boolean.
-        ValueError: daily_average is negative, nonfinite, or unrepresentable.
-        EPA piecewise linear interpolation:
-
-        IP = ((IHI - ILO) / (BPHI - BPLO)) * (CP - BPLO) + ILO
-
-    IP: Calculated AQI sub-index for the pollutant.
-    CP: Daily PM2.5 concentration truncated to one decimal place.
-    BPLO: Lower concentration breakpoint of the selected interval.
-    BPHI: Upper concentration breakpoint of the selected interval.
-    ILO: AQI value corresponding to BPLO.
-    IHI: AQI value corresponding to BPHI.
-
-    The calculated index is then rounded to the nearest integer.
-
-    Additional explanatory reference: https://aqihub.info/methods
-
-  """
+    """Convert a complete daily mean using 2024 breakpoints and half-up rounding."""
     value = _validated_concentration(daily_average, "daily_average")
     concentration = (
         daily_average if isinstance(daily_average, Decimal)

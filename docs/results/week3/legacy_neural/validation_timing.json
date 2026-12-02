@@ -1,0 +1,27 @@
+[
+  {
+    "function": "fit_predict",
+    "status": "success",
+    "seconds": 4.580777708004462
+  },
+  {
+    "function": "load",
+    "status": "success",
+    "seconds": 2.2708607919921633
+  },
+  {
+    "function": "predict",
+    "status": "success",
+    "seconds": 115.89727591600968
+  },
+  {
+    "function": "fit",
+    "status": "success",
+    "seconds": 621.9211657500127
+  },
+  {
+    "function": "predict",
+    "status": "success",
+    "seconds": 7.298145125008887
+  }
+]

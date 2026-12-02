@@ -1,0 +1,53 @@
+{
+  "status": "historical_holdout_complete_and_current_validation_verified",
+  "published_study": {
+    "implementation": "Local sklearn models before module consolidation",
+    "local_selection_frozen": true,
+    "revised_real_holdout_evaluated": true,
+    "selected_model": "random_forest_neighbors",
+    "selection_file": "selection.json",
+    "selection_sha256": "1f6bd97a094866c7e6d01c91f74c2f44969362aaaf9f068b0d61e04105b5dd8f",
+    "hourly_test_scores": "test_scores.csv",
+    "episode_results": "test_event_summary.csv",
+    "next_day_test_scores": "next_day_test_scores.csv",
+    "prior_holdout_exposure": "Old tree/Chronos/Graph results were seen before Ridge/RandomForest were added.",
+    "validation_stage_checks": {
+      "default_tests_passed": 243,
+      "default_optional_neural_tests_deselected": 5,
+      "default_tests_optional_imports_blocked": true,
+      "blocked_import_roots": [
+        "torch",
+        "chronos",
+        "transformers",
+        "huggingface_hub"
+      ],
+      "optional_neural_tests_passed": 5,
+      "notebook_fresh_kernel_code_cells": 12,
+      "notebook_seconds": 18.3,
+      "notebook_reused_fitted_validation_artifacts": true,
+      "historical_artifacts_archived_unchanged": 17
+    }
+  },
+  "current_working_tree": {
+    "verified_on": "2026-12-02",
+    "base_commit": "e798317",
+    "validation_refit": true,
+    "validation_paired_count_per_horizon": 1458,
+    "validation_score_rows_compared": 8,
+    "validation_mae_rmse_absolute_tolerance": 1e-12,
+    "queue_batch_matched_predictions": 96,
+    "local_selection_frozen": false,
+    "real_holdout_evaluated": false,
+    "tests_command": "python -m pytest -q --neural-models",
+    "tests_passed": 360,
+    "pytest_warnings": 3,
+    "packaged_inputs_verified": 11,
+    "missing_docstrings": {
+      "code": 0,
+      "tests": 0
+    },
+    "fresh_kernel_nonempty_code_cells_executed": 16,
+    "notebook_seconds": 24.4,
+    "notebook_final_output": "Two tables loaded from the published hourly and next-day test CSV files."
+  }
+}

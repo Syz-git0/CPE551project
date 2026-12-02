@@ -1,0 +1,65 @@
+{
+  "selection_rule": "lowest mean validation MAE across 1 h and 6 h",
+  "selected_model": "graph_wavenet",
+  "validation_mean_mae": {
+    "chronos_2_zero_shot_p50": 2.0438891211936174,
+    "graph_wavenet": 2.0176980988282356,
+    "hist_gradient_boosting_neighbors": 2.0683824016889014
+  },
+  "settings": {
+    "sensor_id": "147831",
+    "variant": "neighbors",
+    "seed": 42,
+    "tree_iterations": 100,
+    "graph_epochs": 10,
+    "graph_context": 24,
+    "graph_channels": 16,
+    "chronos_context": 256,
+    "chronos_no_covariates": false,
+    "threads": 4,
+    "device": "cpu"
+  },
+  "splits": {
+    "train": [
+      "2022-01-01",
+      "2022-09-01"
+    ],
+    "validation": [
+      "2022-09-01",
+      "2022-11-01"
+    ],
+    "test": [
+      "2022-11-01",
+      "2023-01-01"
+    ]
+  },
+  "event_threshold": 16.7397,
+  "graph_selected_epoch": 4,
+  "timestamp_status": "provisional",
+  "validation_folder": "outputs/week3_validation",
+  "validation_scores_sha256": "5302b6bfffa38c017e409504d190bfae1c3d3de6c0879d97ac9d71f3bf78520f",
+  "experiment_hashes": {
+    "code/airquality/dataset.py": "b0a9c6fde8ac96f8ce012e686a66bfea902a281f85d73442da261982bc00ac8d",
+    "code/airquality/model_data.py": "e79d760edc045edcaf872177c76da7b11fbf6460d2fa9c3a975345ac5871052b",
+    "code/airquality/models/tree.py": "5c38788601aa952d0beaf10169cf2b6ff777f1884529dfe3e119d149bdad77d4",
+    "code/airquality/models/graph.py": "1327052641829f32819b49011a2182fd96be1678d2f323cec088d697957f8a1a",
+    "code/airquality/models/chronos.py": "5f68299d189b7c5757f5eaaadfa3c05a6a9bfeb6bf50dcf6b5fc4e3216e30b05",
+    "requirements.txt": "32cbcf437ecc388921d71f182adaf477cc143985398c233d7cdf4addaebca2e8",
+    "requirements-models.txt": "3d6e290d7a6e2ef3c5e32abe54af6f83132777878737fe2aa1c5f47ce19bbb7f",
+    "data/PurpleAirSF-1H/data.npz": "65841cd8babd73b6eab637948cc3ff5816883c5d400bf550086810785dc12c16",
+    "data/PurpleAirSF-1H/IDs.json": "75c6f4cc76d9222d1ce608c5855c27c0a1d88d513d703a2a7fe20b5fe94c832d",
+    "data/PurpleAirSF-1H/sensor_loc.csv": "84c7c5cc2f06e38a62ee36cfd1ffd0f81fb101b988ffa99d8b57cb6688562ffa"
+  },
+  "checkpoint_hashes": {
+    "outputs/week3_validation/tree.joblib": "d9642d2323edee6719d3f66f9ccc0b1bf6fac069d12ab6acbcce346fc12025c3",
+    "outputs/week3_validation/graph.pt": "5a9ba672b145bc84e963fd3879e91428da8f1073578f77a601ae01729be9a11e",
+    "outputs/checkpoints/chronos-2/checkpoint_revision.json": "e1b12ab7c52baa0ce37013c7ee789614662499414416aa6f51b244681fa8362b",
+    "outputs/checkpoints/chronos-2/config.json": "ef1143bfdc9c0376d9a056eefca46cb4b1ec3d0ffacd541ff56feb40fb708031",
+    "outputs/checkpoints/chronos-2/model.safetensors": "ddcda3c7508bf2528087723e98a20707cc04b7f370ae275a9fd88078ddba4f42"
+  },
+  "chronos_revision": {
+    "repo_id": "amazon/chronos-2",
+    "revision": "29ec3766d36d6f73f0696f85560a422f50e8498c"
+  },
+  "test_used_for_selection": false
+}

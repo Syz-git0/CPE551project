@@ -11,6 +11,7 @@ def timed(function):
     """Log runtime and preserve function metadata and errors."""
     @wraps(function)
     def wrapper(*args, **kwargs):
+        """Log duration and status even when the wrapped call raises."""
         start = perf_counter()
         status = "failed"
         try:

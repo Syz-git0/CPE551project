@@ -60,6 +60,7 @@ def write_purpleair(folder: Path, n=2, hours=4, ids=None, loc_ids=None, features
 
 # Dataset attributes and lookup methods.
 def test_construction_and_attributes():
+    """Check the array dimensions, metadata and lookup methods on a small dataset."""
     dataset = tiny_dataset()
     assert dataset.shape == (2, 3, 2)
     assert dataset.sensor_ids == ["a", "b"]
@@ -71,6 +72,7 @@ def test_construction_and_attributes():
 
 
 def test_unknown_names_raise_keyerror():
+    """Check that unknown feature and sensor names raise KeyError."""
     dataset = tiny_dataset()
     with pytest.raises(KeyError):
         dataset.feature_index("nope")
@@ -92,12 +94,14 @@ def test_unknown_names_raise_keyerror():
     {"units": {"f1": "u"}},  # Missing a feature unit.
 ])
 def test_invalid_construction_is_rejected(override):
+    """Reject readings and metadata with inconsistent shapes or identifiers."""
     with pytest.raises(SchemaError):
         tiny_dataset(**override)
 
 
 # Check PurpleAir loading with small test files.
 def test_purpleair_loader_maps_ids_and_timestamps(tmp_path):
+    """Match sensor locations to the JSON axis and assign the expected UTC hours."""
     write_purpleair(tmp_path / "pa", n=3, hours=5)
     dataset = AirQualityDataset.from_purpleair(tmp_path / "pa")
     assert dataset.shape == (3, 5, 19)
@@ -108,6 +112,7 @@ def test_purpleair_loader_maps_ids_and_timestamps(tmp_path):
 
 
 def test_purpleair_missing_file(tmp_path):
+    """Report a missing PurpleAir metadata file."""
     write_purpleair(tmp_path / "pa")
     (tmp_path / "pa" / "IDs.json").unlink()
     with pytest.raises(SchemaError, match="IDs.json"):
@@ -115,18 +120,21 @@ def test_purpleair_missing_file(tmp_path):
 
 
 def test_purpleair_id_mismatch(tmp_path):
+    """Reject sensor IDs that disagree with the location table."""
     write_purpleair(tmp_path / "pa", ids=[1, 2], loc_ids=[2, 1])
     with pytest.raises(SchemaError, match="do not match"):
         AirQualityDataset.from_purpleair(tmp_path / "pa")
 
 
 def test_purpleair_wrong_feature_count(tmp_path):
+    """Reject arrays with an unexpected number of channels."""
     write_purpleair(tmp_path / "pa", features=18)
     with pytest.raises(SchemaError, match="F=18"):
         AirQualityDataset.from_purpleair(tmp_path / "pa")
 
 
 def test_purpleair_reads_npz_same_as_npy(tmp_path):
+    """Load equivalent readings from compressed and uncompressed NumPy files."""
     write_purpleair(tmp_path / "pa", n=2, hours=4)
     from_npy = AirQualityDataset.from_purpleair(tmp_path / "pa")
     data = np.load(tmp_path / "pa" / "data.npy")
@@ -137,6 +145,7 @@ def test_purpleair_reads_npz_same_as_npy(tmp_path):
 
 
 def test_purpleair_npz_without_data_key(tmp_path):
+    """Reject a compressed archive without the expected data array."""
     write_purpleair(tmp_path / "pa")
     (tmp_path / "pa" / "data.npy").unlink()
     np.savez_compressed(tmp_path / "pa" / "data.npz", other=np.ones((2, 4, 19)))
@@ -145,6 +154,7 @@ def test_purpleair_npz_without_data_key(tmp_path):
 
 
 def test_purpleair_missing_data_file(tmp_path):
+    """Report the missing PurpleAir array when neither format is present."""
     write_purpleair(tmp_path / "pa")
     (tmp_path / "pa" / "data.npy").unlink()
     with pytest.raises(SchemaError, match="data.npz or data.npy"):
@@ -152,6 +162,7 @@ def test_purpleair_missing_data_file(tmp_path):
 
 
 def test_purpleair_sensor_count_mismatch(tmp_path):
+    """Reject a sensor axis that disagrees with the ID list."""
     write_purpleair(tmp_path / "pa", n=2)
     np.save(tmp_path / "pa" / "data.npy", np.ones((3, 4, 19)))
     with pytest.raises(SchemaError):
@@ -166,6 +177,7 @@ EPA_COLUMNS = [
 
 
 def write_epa(path: Path, rows: list, drop=None) -> None:
+    """Write hourly EPA fixture rows with optional omitted columns."""
     frame = pd.DataFrame(rows, columns=EPA_COLUMNS)
     if drop:
         frame = frame.drop(columns=drop)
@@ -173,6 +185,7 @@ def write_epa(path: Path, rows: list, drop=None) -> None:
 
 
 def epa_row(hour, value, param="88101", unit="Micrograms/cubic meter (LC)", site="0005") -> list:
+    """Build an hourly measurement row for the requested instrument."""
     return [
         "06", "075", site, param, 37.77, -122.40,
         "2022-01-01", f"{hour:02d}:00", value, unit,
@@ -180,6 +193,7 @@ def epa_row(hour, value, param="88101", unit="Micrograms/cubic meter (LC)", site
 
 
 def test_epa_loader_fills_missing_hours_with_nan(tmp_path):
+    """Keep gaps as NaN when aligning EPA readings to hourly slots."""
     write_epa(tmp_path / "e.csv", [epa_row(0, 5), epa_row(2, 9)])
     dataset = AirQualityDataset.from_epa_hourly_csv(tmp_path / "e.csv")
     assert dataset.sensor_ids == ["06-075-0005"]
@@ -189,24 +203,28 @@ def test_epa_loader_fills_missing_hours_with_nan(tmp_path):
 
 
 def test_epa_missing_column(tmp_path):
+    """Require the source columns used to identify and align an EPA reading."""
     write_epa(tmp_path / "e.csv", [epa_row(0, 5)], drop=["Time GMT"])
     with pytest.raises(SchemaError, match="missing columns"):
         AirQualityDataset.from_epa_hourly_csv(tmp_path / "e.csv")
 
 
 def test_epa_wrong_parameter_rejected(tmp_path):
+    """Reject a parameter other than the expected EPA mass measurement."""
     write_epa(tmp_path / "e.csv", [epa_row(0, 5, param="86101")])
     with pytest.raises(SchemaError, match="parameter 88101"):
         AirQualityDataset.from_epa_hourly_csv(tmp_path / "e.csv")
 
 
 def test_epa_unit_mismatch_rejected(tmp_path):
+    """Reject source units inconsistent with the PM2.5 loader."""
     write_epa(tmp_path / "e.csv", [epa_row(0, 5, unit="Parts per billion")])
     with pytest.raises(SchemaError, match="units"):
         AirQualityDataset.from_epa_hourly_csv(tmp_path / "e.csv")
 
 
 def test_epa_bad_number_rejected(tmp_path):
+    """Report malformed concentration fields in the EPA input."""
     write_epa(tmp_path / "e.csv", [epa_row(0, "abc")])
     with pytest.raises(SchemaError, match="cannot parse"):
         AirQualityDataset.from_epa_hourly_csv(tmp_path / "e.csv")
@@ -215,6 +233,7 @@ def test_epa_bad_number_rejected(tmp_path):
 # Check local files and the currently assumed time range.
 @needs_pa
 def test_real_purpleair_file():
+    """Check metadata and array dimensions against the packaged PurpleAir snapshot."""
     dataset = AirQualityDataset.from_purpleair(PURPLEAIR_FOLDER)
     assert dataset.shape == (112, 13633, 19)
     assert dataset.timestamps[-1] == pd.Timestamp("2023-04-22 00:00:00", tz="UTC")
@@ -224,6 +243,7 @@ def test_real_purpleair_file():
 
 @needs_epa
 def test_real_epa_file():
+    """Load the real EPA fixture when the local source is available."""
     dataset = AirQualityDataset.from_epa_hourly_csv(EPA_FILE)
     assert dataset.sensor_ids == ["06-075-0005"]
     assert dataset.units["pm2.5_epa_lc"].startswith("Micrograms/cubic meter")
@@ -233,6 +253,7 @@ def test_real_epa_file():
 @needs_pa
 @needs_epa
 def test_real_files_overlap_in_time():
+    """Check the intersection of the real EPA and PurpleAir time axes."""
     purpleair = AirQualityDataset.from_purpleair(PURPLEAIR_FOLDER)
     epa = AirQualityDataset.from_epa_hourly_csv(EPA_FILE)
     start = max(purpleair.timestamps[0], epa.timestamps[0])

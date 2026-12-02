@@ -1,0 +1,9 @@
+model_name,horizon_hours,observed_episodes,assessable_episodes,detected_episodes,missed_episodes,fully_detected_episodes,partially_detected_episodes,unavailable_episodes,episode_recall,early_detected_episodes,uncertain_onset_episodes,median_signed_lead_hours,false_positive_hours,false_negative_hours,hour_recall,missed_rise_hours,missed_already_high_hours,split,sensor_id,timestamp_status,simulation
+chronos_2_zero_shot_p50,1,23,23,19,4,1,18,0,0.8260869565217391,1,0,0.0,23,30,0.8203592814371258,22,8,validation,147831,provisional,True
+chronos_2_zero_shot_p50,6,23,22,11,11,1,10,1,0.5,6,0,2.0,75,94,0.43373493975903615,71,23,validation,147831,provisional,True
+graph_wavenet,1,23,23,18,5,0,18,0,0.782608695652174,0,0,0.0,17,30,0.8203592814371258,23,7,validation,147831,provisional,True
+graph_wavenet,6,23,22,10,12,0,10,1,0.45454545454545453,5,0,0.5,55,93,0.4397590361445783,75,18,validation,147831,provisional,True
+hist_gradient_boosting_neighbors,1,23,23,18,5,0,18,0,0.782608695652174,0,0,0.0,17,32,0.8083832335329342,23,9,validation,147831,provisional,True
+hist_gradient_boosting_neighbors,6,23,22,7,15,1,6,1,0.3181818181818182,3,0,0.0,59,99,0.4036144578313253,74,25,validation,147831,provisional,True
+persistence,1,23,23,18,5,0,18,0,0.782608695652174,0,0,0.0,23,23,0.8622754491017964,23,0,validation,147831,provisional,True
+persistence,6,23,22,11,11,0,11,1,0.5,6,0,3.0,77,76,0.5421686746987951,76,0,validation,147831,provisional,True

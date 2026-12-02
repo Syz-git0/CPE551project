@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-24",
+  "tests": {
+    "command": "MPLCONFIGDIR=/tmp/ee551-mpl LOKY_MAX_CPU_COUNT=4 .venv/bin/python -B -m pytest -q -p no:cacheprovider",
+    "passed": 234,
+    "seconds": 11.44
+  },
+  "notebook": {
+    "interpreter": ".venv/bin/python",
+    "fresh_kernel": true,
+    "code_cells": 12,
+    "errors": 0,
+    "seconds": 23.2,
+    "reused_verified_hourly_fit_artifacts": true
+  },
+  "replay": {
+    "origins": 48,
+    "horizons": [
+      1,
+      6
+    ],
+    "predictions_matching_batch": 96,
+    "context_hours": 25
+  },
+  "data_manifest": {
+    "files_verified": 11,
+    "algorithm": "sha256"
+  },
+  "frozen_selection_rechecked_after_notebook": true
+}

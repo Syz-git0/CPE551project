@@ -1,0 +1,3 @@
+model_name,candidate_count,paired_count,excluded_count,mae,rmse,units,timestamp_status,split
+previous_day_mean,60,60,0,3.4726187499999996,5.144881769799674,ug/m3,provisional,validation
+tree_next_day_mean,60,60,0,2.7252578877793554,4.060020684821751,ug/m3,provisional,validation

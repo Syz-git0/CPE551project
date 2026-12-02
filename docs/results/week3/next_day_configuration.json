@@ -1,0 +1,71 @@
+{
+  "target": "next_day_mean",
+  "sensor_id": "147831",
+  "splits": {
+    "train": [
+      "2022-01-01",
+      "2022-09-01"
+    ],
+    "validation": [
+      "2022-09-01",
+      "2022-11-01"
+    ],
+    "test": [
+      "2022-11-01",
+      "2023-01-01"
+    ]
+  },
+  "issuance": "23:00 fixed UTC-08 after current observation",
+  "expected_hours": 24,
+  "selection_rule": "lowest validation MAE; tie prefers fewer iterations",
+  "candidates": [
+    {
+      "max_iter": 50,
+      "validation_mae": 2.7799570483590004
+    },
+    {
+      "max_iter": 100,
+      "validation_mae": 2.7252578877793554
+    }
+  ],
+  "selected_max_iter": 100,
+  "training_pairs": 26809,
+  "feature_names": [
+    "pm25_current",
+    "pm25_lag_1h",
+    "pm25_lag_3h",
+    "pm25_lag_6h",
+    "pm25_lag_24h",
+    "pm25_mean_6h",
+    "pm25_std_6h",
+    "pm25_mean_24h",
+    "pm25_std_24h",
+    "humidity",
+    "temperature",
+    "pressure",
+    "latitude",
+    "longitude",
+    "neighbor_1_lag_0h",
+    "neighbor_2_lag_0h",
+    "neighbor_3_lag_0h",
+    "neighbor_4_lag_0h",
+    "neighbor_5_lag_0h",
+    "neighbor_1_lag_1h",
+    "neighbor_2_lag_1h",
+    "neighbor_3_lag_1h",
+    "neighbor_4_lag_1h",
+    "neighbor_5_lag_1h",
+    "neighbor_1_lag_6h",
+    "neighbor_2_lag_6h",
+    "neighbor_3_lag_6h",
+    "neighbor_4_lag_6h",
+    "neighbor_5_lag_6h",
+    "neighbor_mean",
+    "neighbor_valid_count",
+    "local_minus_neighbor"
+  ],
+  "random_state": 42,
+  "timestamp_status": "provisional",
+  "simulation": true,
+  "refit_on_validation": false
+}

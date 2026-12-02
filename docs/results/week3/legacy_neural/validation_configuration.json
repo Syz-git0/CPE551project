@@ -1,0 +1,53 @@
+{
+  "models": [
+    "tree",
+    "chronos",
+    "graph"
+  ],
+  "sensor_id": "147831",
+  "split": "validation",
+  "variant": "neighbors",
+  "data_folder": null,
+  "output": "outputs/week3_validation",
+  "device": "cpu",
+  "threads": 4,
+  "seed": 42,
+  "tree_iterations": 100,
+  "graph_epochs": 10,
+  "graph_context": 24,
+  "graph_channels": 16,
+  "chronos_context": 256,
+  "chronos_no_covariates": false,
+  "max_train_origins": null,
+  "max_origins": null,
+  "stride": 1,
+  "selection": "/Users/shengyongzhang/Code/EE551lab/outputs/week3_selection.json",
+  "quick": false,
+  "splits": {
+    "train": [
+      "2022-01-01",
+      "2022-09-01"
+    ],
+    "validation": [
+      "2022-09-01",
+      "2022-11-01"
+    ],
+    "test": [
+      "2022-11-01",
+      "2023-01-01"
+    ]
+  },
+  "timestamp_status": "provisional",
+  "correction_status": "uncorrected",
+  "mode": "experiment",
+  "python": "3.14.7",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "torch": "2.15.0",
+    "chronos-forecasting": "2.3.2",
+    "transformers": "5.23.0"
+  }
+}

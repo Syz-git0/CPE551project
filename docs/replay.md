@@ -23,3 +23,10 @@ for step in rolling_replay(hourly.iloc[:8], window_hours=6):
 The root `main.ipynb` and `python code/main.py` demonstrate this behavior with the packaged real observations. The hourly table also exposes supported PurpleAir `humidity`, `temperature` and `pressure` fields, their `_raw` readings and `_valid` flags. Humidity outside 0–100 percent, nonpositive pressure, temperature below absolute zero in degrees Fahrenheit, and nonfinite values are masked in the usable columns. These are basic input checks, not calibration or weather-station validation. Raw readings are retained. Units are recorded in `hourly.attrs['environmental_units']`. Wind is unavailable in the supplied PurpleAir schema and is not invented.
 
 See [setup](setup.md) for portable paths and kernel installation, [data format](data_format.md) for the shared dataset interface, and [EPA preprocessing](epa_data.md) for reference selection and daily completeness.
+
+## Week 3 prediction connection
+
+`airquality.replay.replay_forecasts` feeds the deque history into the
+fitted model. It never supplies target labels. The notebook checks all 96
+predictions at 48 consecutive holdout origins against matching batch forecasts.
+Window bounds and expired counts are exported. See [reproduction](reproduction.md).

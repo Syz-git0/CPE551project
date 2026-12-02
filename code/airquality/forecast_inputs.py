@@ -14,6 +14,7 @@ EXPERIMENT_SPLITS = {
 
 
 def _utc_boundary(value):
+    """Interpret a naive split boundary as UTC or convert an aware boundary to UTC."""
     time = pd.Timestamp(value)
     return time.tz_localize("UTC") if time.tzinfo is None else time.tz_convert("UTC")
 

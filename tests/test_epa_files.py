@@ -9,6 +9,7 @@ from sync_epa import sync_epa_files
 
 
 def write_inventory(path, archive_name="AQI by County 2022.zip") -> None:
+    """Write a minimal EPA source inventory for filename tests."""
     path.write_text(
         "## 1. [Exact Archive/ Internal File Names]\n"
         f"[1] ` {archive_name} ` the contents within this zip are ` daily_aqi_by_county_2022.csv `\n"
@@ -18,6 +19,7 @@ def write_inventory(path, archive_name="AQI by County 2022.zip") -> None:
 
 
 def test_inventory_uses_authoritative_archive_names():
+    """Resolve supplied CSV names to the ZIP names in the source inventory."""
     file_names = read_epa_file_names()
     assert len(file_names) == 8
     assert file_names["daily_aqi_by_county_2022.csv"] == "AQI by County 2022.zip"
@@ -25,6 +27,7 @@ def test_inventory_uses_authoritative_archive_names():
 
 
 def test_inventory_only_reads_filename_section(tmp_path):
+    """Ignore filename mentions outside the inventory section."""
     path = tmp_path / "inventory.md"
     write_inventory(path)
     assert read_epa_file_names(path) == {
@@ -33,6 +36,7 @@ def test_inventory_only_reads_filename_section(tmp_path):
 
 
 def test_inventory_rejects_missing_names(tmp_path):
+    """Reject inventory text without usable archive and member names."""
     path = tmp_path / "inventory.md"
     path.write_text("No file list yet")
     with pytest.raises(SchemaError, match="no ZIP/CSV"):
@@ -40,6 +44,7 @@ def test_inventory_rejects_missing_names(tmp_path):
 
 
 def test_packaged_validation_is_repeatable(tmp_path):
+    """Verify the existing data package twice with the same result."""
     inventory = tmp_path / "inventory.md"
     write_inventory(inventory)
     folder = tmp_path / "data" / "epa"
@@ -55,6 +60,7 @@ def test_packaged_validation_is_repeatable(tmp_path):
 
 
 def test_missing_package_does_not_download_or_create_files(tmp_path):
+    """Report absent archives without fabricating local replacements."""
     inventory = tmp_path / "inventory.md"
     write_inventory(inventory)
     with pytest.raises(FileNotFoundError, match="pull the latest"):
@@ -63,6 +69,7 @@ def test_missing_package_does_not_download_or_create_files(tmp_path):
 
 
 def test_original_hourly_sources_are_not_loaded_alongside_subsets(tmp_path):
+    """Use the packaged county subsets without also loading national hourly files."""
     path = tmp_path / "inventory.md"
     path.write_text(
         "## 1. Files\n"

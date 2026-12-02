@@ -1,0 +1,22 @@
+[
+  {
+    "function": "predict",
+    "status": "success",
+    "seconds": 0.7067834170011338
+  },
+  {
+    "function": "load",
+    "status": "success",
+    "seconds": 2.5681694579834584
+  },
+  {
+    "function": "predict",
+    "status": "success",
+    "seconds": 105.34635737500503
+  },
+  {
+    "function": "predict",
+    "status": "success",
+    "seconds": 6.167361875006463
+  }
+]

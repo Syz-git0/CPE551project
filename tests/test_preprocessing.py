@@ -12,6 +12,7 @@ from airquality.preprocessing import (
 
 
 def examples(start="2022-06-01 08:00", hours=24):
+    """Create paired PurpleAir and EPA fixtures on a shared hourly grid."""
     times = pd.date_range(start, periods=hours, freq="h", tz="UTC")
     dataset = AirQualityDataset(
         np.full((1, hours, 1), 12.5), ["100"], [37.77], [-122.4], times,
@@ -26,6 +27,7 @@ def examples(start="2022-06-01 08:00", hours=24):
 
 
 def test_hourly_keeps_raw_spikes_and_masks_invalid_values_without_mutation():
+    """Retain source spikes, flag invalid readings and preserve the original inputs."""
     pa, epa = examples(hours=3)
     pa.values[0, :, 0] = [800, -1, 12.5]
     epa.loc[0, "Sample Measurement"] = -2
@@ -43,6 +45,7 @@ def test_hourly_keeps_raw_spikes_and_masks_invalid_values_without_mutation():
 
 
 def test_missing_hours_are_visible():
+    """Represent absent hourly observations on the aligned timeline."""
     pa, epa = examples(hours=3)
     result = prepare_hourly_comparison(pa, epa.drop(index=1), sensor_id="100", feature="pm2.5_atm")
     assert len(result) == 3
@@ -51,6 +54,7 @@ def test_missing_hours_are_visible():
 
 
 def test_environmental_fields_keep_raw_values_units_and_missingness():
+    """Keep raw environmental values alongside units and validity flags."""
     base, epa = examples(hours=3)
     values = np.array([[[12.5, -233, 65, 1000], [13, 50, np.nan, -1], [14, 101, 68, 1010]]])
     dataset = AirQualityDataset(
@@ -71,6 +75,7 @@ def test_environmental_fields_keep_raw_values_units_and_missingness():
 
 @pytest.mark.parametrize("problem", ["duplicate", "off_hour", "unit"])
 def test_ambiguous_or_incompatible_hourly_inputs_are_rejected(problem):
+    """Reject duplicate keys, incompatible streams and misaligned timestamps."""
     _, epa = examples(hours=2)
     if problem == "duplicate":
         epa.loc[1, "utc"] = epa.loc[0, "utc"]
@@ -83,6 +88,7 @@ def test_ambiguous_or_incompatible_hourly_inputs_are_rejected(problem):
 
 
 def test_daily_summer_uses_fixed_standard_time_and_christina_aqi():
+    """Use fixed UTC-08 summer days and the project's daily AQI conversion."""
     pa, epa = examples()
     hourly = prepare_hourly_comparison(pa, epa, sensor_id="100", feature="pm2.5_atm")
     result = daily_concentrations(hourly)
@@ -95,6 +101,7 @@ def test_daily_summer_uses_fixed_standard_time_and_christina_aqi():
 
 
 def test_incomplete_daily_windows_have_counts_and_missing_means():
+    """Keep daily coverage counts and withhold incomplete daily means."""
     pa, epa = examples()
     hourly = prepare_hourly_comparison(pa, epa.iloc[:-1], sensor_id="100", feature="pm2.5_atm")
     daily = daily_concentrations(hourly)
@@ -106,6 +113,7 @@ def test_incomplete_daily_windows_have_counts_and_missing_means():
 
 
 def test_daily_reference_selection_keeps_standards_separate():
+    """Select one compatible reference standard for daily comparison."""
     pa, epa = examples()
     daily = daily_concentrations(prepare_hourly_comparison(pa, epa, sensor_id="100", feature="pm2.5_atm"))
     reference = pd.DataFrame({

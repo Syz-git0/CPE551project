@@ -1,7 +1,6 @@
-"""Regression tests for concentration averaging before AQI conversion.
+"""Test aqi precision.
 
-Author: Christina Bennett, Group 21
-"""
+Author: Christina Bennett, Group 21"""
 
 import sys
 from pathlib import Path

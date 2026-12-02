@@ -87,6 +87,12 @@ scores and event results, following [the evaluation protocol](evaluation.md).
 
 ## Next-day mean target
 
+**Week 3 update:** Implemented in `airquality.study` and the notebook. The
+issuance schedule below is used explicitly, with complete-day labels,
+previous-day mean persistence and validation-selected tree iterations. See
+[reproduction](reproduction.md) and [results](week3_results.md). The remaining
+paragraphs describe the original feasibility check.
+
 Next-day mean prediction is feasible as a later extension under the current
 provisional timeline. Using the existing fixed UTC-08 local-standard-day
 policy and requiring 24 distinct valid hourly concentrations, the default

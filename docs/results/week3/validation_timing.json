@@ -1,0 +1,20 @@
+[
+  {
+    "function": "fit_predict",
+    "status": "success",
+    "seconds": 7.462274749996141,
+    "model": "ridge"
+  },
+  {
+    "function": "fit_predict",
+    "status": "success",
+    "seconds": 258.3526596669981,
+    "model": "forest"
+  },
+  {
+    "function": "fit_predict",
+    "status": "success",
+    "seconds": 4.758673416974489,
+    "model": "tree"
+  }
+]

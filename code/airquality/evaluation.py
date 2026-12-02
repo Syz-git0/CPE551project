@@ -105,6 +105,7 @@ def evaluate_forecasts(model_predictions: pd.DataFrame, persistence_predictions:
     reasons = np.full(len(base), "", dtype=object)
 
     def add_reason(mask, label):
+        """Append an exclusion reason to each selected row."""
         reasons[mask] = np.where(reasons[mask] == "", label, reasons[mask] + ";" + label)
 
     add_reason(np.isnan(actual), "missing_observed")

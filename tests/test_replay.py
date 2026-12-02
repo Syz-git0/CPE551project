@@ -16,6 +16,7 @@ def observations():
 
 
 def test_generator_is_lazy_and_preserves_raw_values():
+    """Read observations lazily and retain the original measurement values."""
     frame = observations()
     stream = chronological_replay(frame)
     assert iter(stream) is stream
@@ -29,6 +30,7 @@ def test_generator_is_lazy_and_preserves_raw_values():
 
 
 def test_queue_removes_oldest_and_never_includes_future_observations():
+    """Expire older observations and keep future hours out of each queue."""
     frame = observations()
     steps = list(rolling_replay(frame, window_hours=3))
     assert [len(step.observations) for step in steps] == [1, 2, 3, 3, 3]
@@ -44,6 +46,7 @@ def test_queue_removes_oldest_and_never_includes_future_observations():
 
 
 def test_gaps_expire_by_elapsed_time_and_single_hour_window():
+    """Expire by elapsed time across gaps and check a one-hour window."""
     frame = observations().iloc[[0, 1, 4]]
     steps = list(rolling_replay(frame, window_hours=3))
     assert steps[-1].expired_timestamps == tuple(frame.index[:2])
@@ -54,6 +57,7 @@ def test_gaps_expire_by_elapsed_time_and_single_hour_window():
 
 @pytest.mark.parametrize("kind", ["reverse", "duplicate", "naive", "off_hour", "missing", "columns"])
 def test_replay_rejects_ambiguous_timestamps_and_columns(kind):
+    """Reject ambiguous replay indices and duplicate column names."""
     frame = observations()
     if kind == "reverse":
         frame = frame.iloc[::-1]
@@ -73,10 +77,12 @@ def test_replay_rejects_ambiguous_timestamps_and_columns(kind):
 
 @pytest.mark.parametrize("size, error", [(0, ValueError), (-1, ValueError), (True, TypeError), (2.5, TypeError)])
 def test_invalid_window_size(size, error):
+    """Require a positive integer rolling window."""
     with pytest.raises(error):
         list(rolling_replay(observations(), window_hours=size))
 
 
 def test_invalid_replay_input():
+    """Reject inputs that cannot represent chronological observations."""
     with pytest.raises(TypeError):
         list(chronological_replay([]))

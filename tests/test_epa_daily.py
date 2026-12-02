@@ -11,6 +11,7 @@ DATA_FOLDER = Path(__file__).resolve().parents[1] / "data" / "epa"
 
 
 def daily_row(**overrides) -> dict:
+    """Build a daily EPA row with the requested field overrides."""
     row = {
         "State Code": "06", "County Code": "075", "Site Num": "0005",
         "Parameter Code": "88101", "POC": "3", "Latitude": "37.77",
@@ -25,6 +26,7 @@ def daily_row(**overrides) -> dict:
 
 
 def write_daily_zip(path: Path, rows: list[dict]) -> None:
+    """Package daily fixture rows as a CSV inside a ZIP."""
     pd.DataFrame(rows).to_csv(
         path, index=False,
         compression={"method": "zip", "archive_name": path.stem + ".csv"},
@@ -32,6 +34,7 @@ def write_daily_zip(path: Path, rows: list[dict]) -> None:
 
 
 def test_daily_loader_filters_across_chunks_and_keeps_instruments(tmp_path):
+    """Filter multiple input chunks while retaining separate instrument records."""
     path = tmp_path / "daily.zip"
     write_daily_zip(path, [
         daily_row(**{"County Code": "001"}),
@@ -51,6 +54,7 @@ def test_daily_loader_filters_across_chunks_and_keeps_instruments(tmp_path):
 
 
 def test_county_aqi_uses_its_own_columns(tmp_path):
+    """Read county AQI using the county summary schema."""
     path = tmp_path / "aqi.zip"
     write_daily_zip(path, [{
         "State Code": "06", "County Code": "075", "county Name": "San Francisco",
@@ -65,6 +69,7 @@ def test_county_aqi_uses_its_own_columns(tmp_path):
 
 
 def test_speciation_keeps_parameters_units_and_missing_aqi(tmp_path):
+    """Keep distinct chemical measurements and permit absent source AQI."""
     path = tmp_path / "spec.zip"
     write_daily_zip(path, [
         daily_row(**{"Parameter Code": "63102", "Units of Measure": "Inverse 100 Megameters", "AQI": None}),
@@ -77,6 +82,7 @@ def test_speciation_keeps_parameters_units_and_missing_aqi(tmp_path):
 
 
 def test_no_county_records_returns_typed_empty_table(tmp_path):
+    """Preserve the expected schema when the selected county has no rows."""
     path = tmp_path / "daily.zip"
     write_daily_zip(path, [daily_row(**{"County Code": "001"})])
     frame = read_epa_daily_zip(path)
@@ -87,6 +93,7 @@ def test_no_county_records_returns_typed_empty_table(tmp_path):
 
 
 def test_geographic_filters_can_be_disabled(tmp_path):
+    """Read records across regions when geographic filtering is disabled."""
     path = tmp_path / "daily.zip"
     write_daily_zip(path, [daily_row(), daily_row(**{"County Code": "001"}),
                            daily_row(**{"State Code": "12"})])
@@ -95,6 +102,7 @@ def test_geographic_filters_can_be_disabled(tmp_path):
 
 
 def test_missing_daily_columns_are_rejected(tmp_path):
+    """Reject daily input that omits required fields."""
     path = tmp_path / "daily.zip"
     row = daily_row()
     del row["Arithmetic Mean"]
@@ -108,6 +116,7 @@ def test_missing_daily_columns_are_rejected(tmp_path):
     ("Arithmetic Mean", "bad"), ("AQI", "bad"),
 ])
 def test_invalid_daily_dates_and_numbers_are_rejected(tmp_path, column, value):
+    """Reject malformed local dates and numeric daily measurements."""
     path = tmp_path / "daily.zip"
     write_daily_zip(path, [daily_row(**{column: value})])
     with pytest.raises(SchemaError, match="cannot parse"):
@@ -115,6 +124,7 @@ def test_invalid_daily_dates_and_numbers_are_rejected(tmp_path, column, value):
 
 
 def test_hourly_loader_rejects_daily_zip(tmp_path):
+    """Reject a daily archive passed to the hourly reader."""
     path = tmp_path / "daily.zip"
     write_daily_zip(path, [daily_row()])
     with pytest.raises(SchemaError, match="missing columns"):
@@ -127,6 +137,7 @@ def test_hourly_loader_rejects_daily_zip(tmp_path):
     ("daily_86101_2022.zip", 0),
 ])
 def test_real_daily_files(filename, expected_rows):
+    """Read the packaged daily archives using their actual schemas."""
     archive_name = read_epa_file_names()[filename.replace(".zip", ".csv")]
     path = DATA_FOLDER / archive_name
     if not path.exists():

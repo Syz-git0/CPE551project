@@ -10,7 +10,7 @@ We use the hourly version of PurpleAirSF, called `PurpleAirSF-1H`. The paper aut
 
 The dataset is described by Zuo, Li, Baldo and Hacid in [*Unleashing Realistic Air Quality Forecasting: Introducing the Ready-to-Use PurpleAirSF Dataset*](https://arxiv.org/abs/2306.13948), ACM SIGSPATIAL '23 (DOI: 10.1145/3589132.3625575). Download links and the feature order are in the [PurpleAirSF repository](https://github.com/JingweiZuo/PurpleAirSF).
 
-The earlier check dated 2026-11-10 recorded no LICENSE file in the repository. We use the data for this course project and cite the paper, but reuse permissions still need confirmation. The online license status was not rechecked during this edit.
+The earlier check dated 2026-11-10 recorded no LICENSE file in the repository. We use the data for this course project and cite the paper, but reuse permissions still need confirmation. A 2026-11-24 source and restriction check is recorded in [the data package](data_package.md).
 
 ## 2. Local files
 
@@ -30,7 +30,9 @@ The 19 features use the third axis of the `data` array in `data.npz`, with indic
 
 The features cover humidity, temperature, pressure, particle counts and several PM measurements. Humidity and temperature are measured inside the sensor housing. Units for light scattering, haze and visibility still need checking, so the code uses `source-defined` for those three features. The full index, name and unit reference is in [Appendix B](#appendix-b-feature-reference).
 
-We still need to choose which PM2.5 feature, alt, atm or cf_1, to compare with EPA and record the reason for that choice.
+The Week 3 forecasting target and illustrative EPA comparison use uncorrected
+`pm2.5_atm`. This preserves the inherited measurement definition; it does not
+establish calibration or interchangeability with `pm2.5_cf_1` or `pm2.5_alt`.
 
 ## 4. Time assumptions and current overlap check
 
@@ -56,7 +58,7 @@ Earlier notes recorded README figure captions showing 232 stations for 1H and 11
 
 ## 6. Next steps
 
-We still need to confirm the start time, time zone, continuity and hour labels with the authors or another original source. We also need to choose the PM2.5 feature for prediction and EPA comparison.
+We still need to confirm the start time, time zone, continuity and hour labels with the authors or another original source. The current target is explicitly uncorrected `pm2.5_atm`; calibration and measurement equivalence still need verification.
 
 ## Appendix A. Local files
 

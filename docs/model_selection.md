@@ -1,48 +1,34 @@
-# Forecast Model Selection — Brief
+# Forecast model selection
 
-Shengyong Zhang · Group 21 · 2026-11-20
+Shengyong Zhang · Group 21 · 2026-11-24
 
-**Goal:** Compare three model families for 1-hour and 6-hour PM2.5 forecasts.
-Train supervised models across all 112 sensors; evaluate sensor **147831**.
-Use uncorrected `pm2.5_atm` and persistence as the baseline.
+The default study returns to the Log #1 local-model plan: compare RandomForest
+with a rolling persistence baseline, add Ridge for an interpretable linear
+comparison, and retain the existing HistGradientBoosting as an extra comparison.
+All learned models share causal local/neighbor history, train on pooled
+sensor-hour rows and evaluate sensor `147831` at one and six hours.
 
-**Data:** PurpleAirSF-1H, 13,633 hourly positions per sensor and 19 variables.
-The assumed October 2021–April 2023 timeline remains provisional.
+| Method | Role |
+|---|---|
+| Persistence | Repeat the valid current reading at both horizons. |
+| Ridge | Training-only imputation and scaling; regularized linear regression. |
+| RandomForest | Bootstrap ensemble of bounded regression trees. |
+| HistGradientBoosting | Existing nonlinear boosting comparison. |
 
-## Selected models
+`airquality.models` supplies Ridge and RandomForest through the study
+interface. `airquality.forecasting` keeps the existing reviewed tree-specific
+DataFrame API. The [reproduction guide](reproduction.md) records initial model
+settings, shared masks, chronological splits and the freeze/test gate.
 
-| Family | Model | Approach |
-|---|---|---|
-| Global gradient boosting | HistGradientBoosting | Pool sensor-hour samples; use local and neighbor history. |
-| Time series foundation model | Chronos-2 | Start with frozen weights and zero-shot forecasts; test historical covariates. |
-| Spatiotemporal graph neural network | Graph WaveNet | Train on aligned station windows and learn spatial dependencies. |
+Validation (September–October) selected RandomForest by mean MAE across horizons.
+The selection was frozen and November–December was evaluated once; on that holdout
+RandomForest did not beat persistence overall (see week3_results.md).
+That holdout has already been seen for the old model set. Ridge and RandomForest
+were introduced after those results were known, so a revised test comparison is
+not an untouched confirmatory test.
 
-Graph WaveNet is a classical 2019 reference; Chronos-2 provides the newer
-pretrained-model comparison. All three have local validation results. The
-public workflow currently exposes the tree backend; see [forecasting](forecasting.md).
-
-## Inputs and evaluation
-
-- **Local inputs:** current PM2.5, 1/3/6/24-hour lags, 6/24-hour rolling statistics,
-  and available sensor temperature, humidity and pressure.
-- **Spatial inputs:** coordinates and the five nearest sensors' historical PM2.5.
-  Adapt these inputs to each model's supported format.
-- **Time split:** January–August 2022 training, September–October validation,
-  November–December testing. Every station uses the same boundaries.
-- **Fair comparison:** inputs end at the forecast origin; report MAE, RMSE,
-  high-concentration detection, coverage and runtime on matched target hours.
-  Select settings on validation data; preserve the final test period.
-
-## Build order
-
-Persistence and shared output records → global tree → Chronos-2 → Graph WaveNet.
-For the tree, compare single-station, global and global-plus-neighbor variants.
-Choose the final model from measured validation results.
-
-**Status:** Local experiments complete; formal tree validation connected.
-The final test period remains unused.
-Detailed rules remain in [evaluation.md](evaluation.md).
-
-**References:** [HistGradientBoosting](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html),
-[Chronos-2](https://huggingface.co/amazon/chronos-2),
-[Graph WaveNet](https://arxiv.org/abs/1906.00121).
+Chronos and Graph WaveNet remain optional experimental backends, with separate
+neural dependencies and tests. Their earlier scores and plots are preserved in
+[the historical appendix](week3_legacy_results.md). The default flow requires no
+pretrained checkpoint. Results retain the provisional PurpleAir time axis and
+uncorrected sensor concentration units; they are not hourly AQI forecasts.

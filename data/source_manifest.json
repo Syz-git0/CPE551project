@@ -1,0 +1,89 @@
+{
+  "snapshot_date": "2026-11-24",
+  "inventory": {
+    "algorithm": "sha256",
+    "files": [
+      {
+        "path": "PurpleAirSF-1H/data.npz",
+        "bytes": 80673658,
+        "sha256": "65841cd8babd73b6eab637948cc3ff5816883c5d400bf550086810785dc12c16"
+      },
+      {
+        "path": "PurpleAirSF-1H/IDs.json",
+        "bytes": 821,
+        "sha256": "75c6f4cc76d9222d1ce608c5855c27c0a1d88d513d703a2a7fe20b5fe94c832d"
+      },
+      {
+        "path": "PurpleAirSF-1H/sensor_loc.csv",
+        "bytes": 3280,
+        "sha256": "84c7c5cc2f06e38a62ee36cfd1ffd0f81fb101b988ffa99d8b57cb6688562ffa"
+      },
+      {
+        "path": "epa/AQI by County 2022.zip",
+        "bytes": 1604064,
+        "sha256": "1b4cef0e232587bf27014f8fa97ebe5dfc6a3167811f4c2c9b759324ca6b97bc"
+      },
+      {
+        "path": "epa/PM2.5 FRM_FEM Mass (88101)2022.zip",
+        "bytes": 9687295,
+        "sha256": "82f5035943a447f8edebf1f0b3f774e08b81a250a86295871a8574726d6b2f94"
+      },
+      {
+        "path": "epa/PM2.5 Speciation 2022.zip",
+        "bytes": 15777937,
+        "sha256": "409a9a2604ae4639e288afe45b60583360792c989e88ee56ba5f70e354d86b61"
+      },
+      {
+        "path": "epa/PM2.5 non FRM_FEM Mass (88502) 2022.zip",
+        "bytes": 2235951,
+        "sha256": "60b53894b729e144273881a9779711188d384a975169cc718149f7f3fe0977bc"
+      },
+      {
+        "path": "epa/PMc Mass (86101) 2022.zip",
+        "bytes": 635251,
+        "sha256": "1ac1e47740258e1b0275077955de4dad62654d441226812056c59c28b7075ea0"
+      },
+      {
+        "path": "epa/hourly_88101_2021_sf.zip",
+        "bytes": 60185,
+        "sha256": "e8a7c88cefac93b97819d7aa1b93ffcb7ad5ece8c9bb29c02fb803a51d6061fe"
+      },
+      {
+        "path": "epa/hourly_88101_2022_sf.zip",
+        "bytes": 61111,
+        "sha256": "af028fcf4161c1eb34132077cfeca66ee3968ce2a406c9ea88cc286aa516a90e"
+      },
+      {
+        "path": "epa/hourly_88101_2023_sf.zip",
+        "bytes": 54735,
+        "sha256": "88eb771c07029c5dab9722d77ca628ed2ad82bb521f0f59ee6c7296ae13c92e5"
+      }
+    ]
+  },
+  "purpleair": {
+    "source": "https://github.com/JingweiZuo/PurpleAirSF",
+    "paper": "https://arxiv.org/abs/2306.13948",
+    "shape": [
+      112,
+      13633,
+      19
+    ],
+    "units_reference": "docs/purpleair_data.md#appendix-b-feature-reference",
+    "timestamp_status": "provisional",
+    "assumed_start_utc": "2021-10-01T00:00:00Z",
+    "assumed_end_utc_inclusive": "2023-04-22T00:00:00Z",
+    "extraction": "Full supplied hourly array; lossless np.savez_compressed(data=original_array), no station/time/feature thinning",
+    "reuse": "No upstream dataset LICENSE displayed on 2026-11-24; permission for redistribution remains unconfirmed. See docs/data_package.md."
+  },
+  "epa": {
+    "source": "https://aqs.epa.gov/aqsweb/airdata/download_files.html",
+    "daily": "Five original nationwide 2022 ZIPs; loaders select State Code 06, County Code 075",
+    "hourly": "Three supplied 2021-2023 subsets: State Code 06 AND County Code 075, all original columns/values/qualifiers",
+    "extraction_notebook": "data/epa/EPA_SF_Hourly_Extraction.ipynb",
+    "detail": "data/epa/data_manifest.md",
+    "hourly_comparison": "site 06-075-0005, parameter 88101, POC 3",
+    "reuse": "Public EPA AirData source; retain attribution, source notices and QA/measurement limitations."
+  },
+  "purpose": "Course grader reproduction, real-data alignment, historical forecast validation and held-out testing",
+  "processing": "No interpolation, negative/nonfinite PM invalid, raw values retained in alignment outputs; qualified EPA excluded; full windows required"
+}

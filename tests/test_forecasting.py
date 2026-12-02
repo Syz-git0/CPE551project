@@ -16,6 +16,7 @@ from airquality.timing import timed
 
 @pytest.fixture
 def dataset():
+    """Create a small hourly dataset for forecast contract tests."""
     times = pd.date_range("2022-08-28", periods=192, freq="h", tz="UTC")
     values = np.empty((3, len(times), 4))
     for sensor in range(3):
@@ -31,11 +32,13 @@ def dataset():
 
 @pytest.fixture
 def tables(dataset):
+    """Prepare features, targets and observations from the fixture."""
     return prepare_forecast_inputs(dataset)
 
 
 @pytest.fixture
 def fitted(tables):
+    """Fit a tree forecaster using the training portion of the fixture."""
     features, targets, _ = tables
     train_x, train_y = chronological_split(features, targets, start="2022-08-28", end="2022-09-01")
     val_x, val_y = chronological_split(features, targets, start="2022-09-01", end="2022-09-04")
@@ -46,6 +49,7 @@ def fitted(tables):
 
 
 def test_preparation_preserves_inputs_and_paired_labels(dataset, tables):
+    """Keep forecast labels paired with their origins while preserving source data."""
     original = dataset.values.copy()
     features, targets, observations = tables
     assert features.index.names == ["sensor_id", "forecast_origin"]
@@ -59,6 +63,7 @@ def test_preparation_preserves_inputs_and_paired_labels(dataset, tables):
 
 
 def test_feature_values_do_not_depend_on_later_observations(dataset, tables):
+    """Change later observations and verify that earlier features stay fixed."""
     original = tables[0]
     cutoff = dataset.timestamps[40]
     dataset.values[:, 41:, :] = 9999
@@ -71,6 +76,7 @@ def test_feature_values_do_not_depend_on_later_observations(dataset, tables):
 
 
 def test_missing_hours_are_not_shortened_windows(dataset):
+    """Preserve elapsed-hour windows when an intermediate reading is absent."""
     keep = np.arange(len(dataset.timestamps)) != 37
     with_gap = AirQualityDataset(dataset.values[:, keep, :], dataset.sensor_ids,
                                 dataset.latitudes, dataset.longitudes, dataset.timestamps[keep],
@@ -85,6 +91,7 @@ def test_missing_hours_are_not_shortened_windows(dataset):
     ("temperature", "degC"), ("pressure", "pascal"),
 ])
 def test_preparation_rejects_incompatible_measurement_units(dataset, feature, unit):
+    """Reject environmental or PM measurements in incompatible units."""
     dataset.units[feature] = unit
     original = dataset.values.copy()
     with pytest.raises(SchemaError, match=f"Forecast input {feature} requires"):
@@ -94,6 +101,7 @@ def test_preparation_rejects_incompatible_measurement_units(dataset, feature, un
 
 
 def test_split_purges_targets_at_validation_boundary(tables):
+    """Exclude training origins whose target falls in the validation period."""
     features, targets, _ = tables
     x, y = chronological_split(features, targets, start="2022-08-28", end="2022-09-01")
     assert y.target_time.max() < pd.Timestamp("2022-09-01", tz="UTC")
@@ -102,6 +110,7 @@ def test_split_purges_targets_at_validation_boundary(tables):
 
 
 def test_predictions_are_label_free_and_keep_requested_horizons(fitted):
+    """Predict without labels and retain each requested forecast horizon."""
     model, features, _ = fitted
     origins = features.index[:6]
     with threadpool_limits(limits=2):
@@ -116,6 +125,7 @@ def test_predictions_are_label_free_and_keep_requested_horizons(fitted):
 
 
 def test_unavailable_feature_rows_are_returned_not_dropped(fitted):
+    """Keep unavailable origins and report their prediction status."""
     model, features, _ = fitted
     origins = features.index[:2]
     changed = features.copy()
@@ -128,6 +138,7 @@ def test_unavailable_feature_rows_are_returned_not_dropped(fitted):
 
 @pytest.mark.parametrize("problem", ["label_column", "duplicate", "naive", "unit", "string"])
 def test_invalid_feature_contract_is_rejected(tables, problem):
+    """Reject malformed feature tables before fitting or inference."""
     features, targets, _ = tables
     changed = features.copy()
     if problem == "label_column":
@@ -147,6 +158,7 @@ def test_invalid_feature_contract_is_rejected(tables, problem):
 
 
 def test_training_validation_overlap_is_rejected(tables):
+    """Reject training targets that overlap the validation period."""
     features, targets, _ = tables
     with pytest.raises(SchemaError, match="Validation must follow"):
         fit_forecaster(features, targets, model_name="tree",
@@ -154,6 +166,7 @@ def test_training_validation_overlap_is_rejected(tables):
 
 
 def test_training_target_units_cannot_silently_differ(tables):
+    """Check target concentration units before fitting the model."""
     features, targets, _ = tables
     targets = targets.copy()
     targets.attrs["units"] = "mg/m3"
@@ -163,12 +176,14 @@ def test_training_target_units_cannot_silently_differ(tables):
 
 @pytest.mark.parametrize("name", ["chronos", "graph"])
 def test_unpublished_backends_never_silently_fall_back(tables, name):
+    """Raise an explicit error for unsupported public model backends."""
     features, targets, _ = tables
     with pytest.raises(NotImplementedError):
         fit_forecaster(features, targets, model_name=name)
 
 
 def readings(values):
+    """Index concentration values by sensor and UTC hour."""
     times = pd.date_range("2022-09-01", periods=len(values), freq="h", tz="UTC")
     index = pd.MultiIndex.from_product([["147831"], times], names=["sensor_id", "utc"])
     return pd.DataFrame({"concentration": np.array(values, dtype=float)}, index=index)
@@ -177,6 +192,7 @@ def readings(values):
 @pytest.mark.parametrize("bad, expected", [(np.nan, "missing_origin_reading"),
                                          (-1, "invalid_origin_reading"), (np.inf, "invalid_origin_reading")])
 def test_persistence_requires_valid_origin_without_filling(bad, expected):
+    """Require a valid issuance-time reading for strict persistence."""
     observations = readings([10, bad, 999])
     origins = observations.index[1:2].set_names(["sensor_id", "forecast_origin"])
     result = predict_persistence(observations, origins)
@@ -187,6 +203,7 @@ def test_persistence_requires_valid_origin_without_filling(bad, expected):
 
 
 def test_explicit_bounded_persistence_cannot_use_future():
+    """Restrict bounded persistence to eligible readings at or before issuance."""
     observations = readings([10, np.nan, np.nan, 999])
     origins = observations.index[1:3].set_names(["sensor_id", "forecast_origin"])
     result = predict_persistence(observations, origins, max_age_hours=1)
@@ -198,6 +215,7 @@ def test_explicit_bounded_persistence_cannot_use_future():
 
 
 def test_strict_persistence_uses_same_reading_for_both_horizons():
+    """Use one origin reading for both persistence horizons."""
     observations = readings([10, 15, 999])
     origins = observations.index[:2].set_names(["sensor_id", "forecast_origin"])
     result = predict_persistence(observations, origins)
@@ -207,6 +225,7 @@ def test_strict_persistence_uses_same_reading_for_both_horizons():
 
 
 def evaluation_tables():
+    """Build paired observation and forecast tables for scoring."""
     observations = readings([9, 18, 33])
     origins = observations.index.set_names(["sensor_id", "forecast_origin"])
     baseline = predict_persistence(observations, origins, horizons=(1,))
@@ -222,6 +241,7 @@ def evaluation_tables():
 
 
 def test_shared_mask_excludes_for_every_method_and_reports_reasons():
+    """Score all methods on shared rows and retain the exclusion reason."""
     models, baseline, targets = evaluation_tables()
     records, scores = evaluate_forecasts(models, baseline, targets)
     assert scores.paired_count.eq(2).all() and scores.excluded_count.eq(1).all()
@@ -233,6 +253,7 @@ def test_shared_mask_excludes_for_every_method_and_reports_reasons():
 
 
 def test_entire_missing_model_row_is_explicitly_excluded():
+    """Report a missing prediction row as an excluded case."""
     models, baseline, targets = evaluation_tables()
     models = models.drop(index=3)
     records, scores = evaluate_forecasts(models, baseline, targets)
@@ -242,6 +263,7 @@ def test_entire_missing_model_row_is_explicitly_excluded():
 
 
 def test_no_common_pairs_reports_unavailable_scores_not_zero():
+    """Report unavailable metrics when no observation pairs can be scored."""
     models, baseline, targets = evaluation_tables()
     targets["observed"] = np.nan
     _, scores = evaluate_forecasts(models, baseline, targets)
@@ -250,6 +272,7 @@ def test_no_common_pairs_reports_unavailable_scores_not_zero():
 
 
 def test_multiple_exclusion_reasons_are_retained_for_the_same_case():
+    """Preserve multiple reasons for excluding a single forecast."""
     models, baseline, targets = evaluation_tables()
     targets.loc[0, "observed"] = np.nan
     baseline.loc[0, "baseline_prediction"] = np.nan
@@ -265,6 +288,7 @@ def test_multiple_exclusion_reasons_are_retained_for_the_same_case():
 
 @pytest.mark.parametrize("problem", ["duplicate", "target_time", "units"])
 def test_incompatible_evaluation_tables_fail(problem):
+    """Reject incompatible prediction and observation tables."""
     models, baseline, targets = evaluation_tables()
     if problem == "duplicate":
         targets = pd.concat([targets, targets.iloc[:1]])
@@ -277,6 +301,7 @@ def test_incompatible_evaluation_tables_fail(problem):
 
 
 def test_timing_preserves_return_values_metadata_and_exception(caplog):
+    """Preserve the wrapped function's result, metadata and original exception."""
     @timed
     def example(value):
         """Original docstring."""
@@ -284,6 +309,7 @@ def test_timing_preserves_return_values_metadata_and_exception(caplog):
     original = RuntimeError("failure")
     @timed
     def fail():
+        """Raise the original exception to exercise failure logging."""
         raise original
     with caplog.at_level(logging.INFO, logger="airquality.timing"):
         assert example(5) == 5 and example.__name__ == "example"

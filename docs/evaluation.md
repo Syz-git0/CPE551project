@@ -4,8 +4,8 @@ Shengyong Zhang · Group 21 · 2026-11-20
 
 This document defines the evaluation rules for the inherited forecasting work.
 The metrics and shared-mask comparison are implemented in `airquality.evaluation`.
-The public tree/persistence workflow is connected in the notebook; see
-[forecasting](forecasting.md). Model-family and event experiments remain local.
+The public tree/persistence workflow and the formal three-family/event study
+are connected in the notebook; see [reproduction](reproduction.md).
 Christina reviewed the [interface](forecasting_interface.md) and confirmed the
 strict persistence default. The selected candidates are described in
 [model selection](model_selection.md).
@@ -203,8 +203,8 @@ version. County AQI remains separate from a sensor's PM2.5 sub-index. See
 
 From the project root, run `.venv/bin/python -B -m pytest -q
 tests/test_evaluation.py tests/test_aqi_precision.py`. The metric module is a
-library with no standalone command or work performed at import time. Week 2
-will connect it to the forecast outputs in the notebook.
+library with no standalone command or work performed at import time. The Week 3 notebook connects it to forecast outputs, simulated events,
+queue-only prediction and the independent next-day mean study.
 
 ## Appendix A. Prediction table fields
 

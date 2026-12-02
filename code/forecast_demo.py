@@ -9,6 +9,7 @@ from airquality.forecast_demo import run_forecasting_demo
 
 
 def main():
+    """Run the validation demo for the selected sensor and output folder."""
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=root / "outputs/forecasting_validation")

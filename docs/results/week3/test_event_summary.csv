@@ -1,0 +1,9 @@
+model_name,horizon_hours,observed_episodes,assessable_episodes,detected_episodes,missed_episodes,fully_detected_episodes,partially_detected_episodes,unavailable_episodes,episode_recall,early_detected_episodes,uncertain_onset_episodes,median_signed_lead_hours,false_positive_hours,false_negative_hours,hour_recall,missed_rise_hours,missed_already_high_hours,split,sensor_id,timestamp_status,simulation
+hist_gradient_boosting_neighbors,1,38,38,28,10,2,26,0,0.7368421052631579,2,0,0.0,29,40,0.9049881235154394,36,4,test,147831,provisional,True
+hist_gradient_boosting_neighbors,6,38,37,17,20,3,14,1,0.4594594594594595,10,0,3.0,96,141,0.6626794258373205,107,34,test,147831,provisional,True
+persistence,1,38,38,29,9,0,29,0,0.7631578947368421,0,0,0.0,38,38,0.9097387173396675,38,0,test,147831,provisional,True
+persistence,6,38,37,16,21,4,12,1,0.43243243243243246,11,0,4.5,116,113,0.7296650717703349,113,0,test,147831,provisional,True
+random_forest_neighbors,1,38,38,28,10,10,18,0,0.7368421052631579,11,0,0.0,35,29,0.9311163895486936,27,2,test,147831,provisional,True
+random_forest_neighbors,6,38,37,20,17,3,17,1,0.5405405405405406,15,0,4.0,122,122,0.7081339712918661,95,27,test,147831,provisional,True
+ridge_neighbors,1,38,38,30,8,3,27,0,0.7894736842105263,3,0,0.0,29,38,0.9097387173396675,35,3,test,147831,provisional,True
+ridge_neighbors,6,38,37,11,26,2,9,1,0.2972972972972973,6,0,5.0,72,141,0.6626794258373205,108,33,test,147831,provisional,True

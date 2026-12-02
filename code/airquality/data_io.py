@@ -51,3 +51,12 @@ def export_prepared_tables(hourly, daily, comparison, output_folder: Path) -> di
         ("hourly_aligned", hourly), ("daily_concentrations", daily),
         ("daily_reference_comparison", comparison),
     )}
+
+
+def verify_sources(folder: Path):
+    """Reject missing, added or changed packaged inputs."""
+    expected = json.loads((folder / "source_manifest.json").read_text())
+    actual = source_inventory(folder)
+    if expected["inventory"] != actual:
+        raise ValueError("Packaged data differs from data/source_manifest.json")
+    print(f"Verified {len(actual['files'])} packaged real-data files (SHA-256)")

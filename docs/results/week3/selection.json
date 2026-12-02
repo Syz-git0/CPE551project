@@ -1,0 +1,88 @@
+{
+  "selection_rule": "lowest mean validation MAE across 1 h and 6 h",
+  "selected_model": "random_forest_neighbors",
+  "validation_mean_mae": {
+    "hist_gradient_boosting_neighbors": 2.0683824016889014,
+    "random_forest_neighbors": 1.9993338553517488,
+    "ridge_neighbors": 2.234553929381246
+  },
+  "settings": {
+    "sensor_id": "147831",
+    "variant": "neighbors",
+    "seed": 42,
+    "tree_iterations": 100,
+    "ridge_alpha": 1.0,
+    "forest_trees": 100,
+    "forest_depth": 16,
+    "forest_min_leaf": 20,
+    "forest_max_samples": 0.25,
+    "threads": 4
+  },
+  "splits": {
+    "train": [
+      "2022-01-01",
+      "2022-09-01"
+    ],
+    "validation": [
+      "2022-09-01",
+      "2022-11-01"
+    ],
+    "test": [
+      "2022-11-01",
+      "2023-01-01"
+    ]
+  },
+  "event_threshold": 16.7397,
+  "models": [
+    "ridge",
+    "forest",
+    "tree"
+  ],
+  "timestamp_status": "provisional",
+  "validation_folder": "outputs/week3_local_validation",
+  "validation_scores_sha256": "bff3761e40d5bf02476f81cae4a278e55ed65caec6e7277d501f5896cc2e5637",
+  "experiment_hashes": {
+    "code/airquality/dataset.py": "2cad7ac5fa456e53f7b6d0badffe98b24e737f2178142f6c2469abffcde60783",
+    "code/airquality/model_data.py": "44cef7a10c4ea19d36ffcc4d09cb79b49005129dc03e4b233844fbaba51c0f04",
+    "code/airquality/models/tree.py": "f5eafba3e7112727ac90f71721afdf08a8e49ec1bb833e53482d070bfb6ac54b",
+    "code/airquality/models/local.py": "8b14972f570eeac05dfeda352d86518ef7f794ce4e3f4d6c9f2c5670d84f8f67",
+    "code/airquality/study.py": "af7766c14a2f18f3035e95bd9cb2b729951e4b455b3752f9157e6cfb6c56b000",
+    "code/airquality/study_artifacts.py": "d91687bb7fe305f57a94c3b14d89225926453f3740ec7d76321b4c0bff3c205d",
+    "code/airquality/evaluation.py": "f27204112ee00c4896fec6da9c5263b9ee01e3da4831081e52b0c09ee5beb5ec",
+    "code/airquality/forecast_schema.py": "6e660c47657f5ee8ea0cf54adf815788294e8a14aeae8fceb99fec34e6598269",
+    "code/airquality/events.py": "01ad09ed58dedfad76408f2934f29947c06eb664e8afc4d228b104ab1848908c",
+    "requirements.txt": "4ae7b8becf9c8bb46d2ec53806100b6703885a3a91eb7a6a7904494724ee602b",
+    "data/PurpleAirSF-1H/data.npz": "65841cd8babd73b6eab637948cc3ff5816883c5d400bf550086810785dc12c16",
+    "data/PurpleAirSF-1H/IDs.json": "75c6f4cc76d9222d1ce608c5855c27c0a1d88d513d703a2a7fe20b5fe94c832d",
+    "data/PurpleAirSF-1H/sensor_loc.csv": "84c7c5cc2f06e38a62ee36cfd1ffd0f81fb101b988ffa99d8b57cb6688562ffa"
+  },
+  "checkpoint_hashes": {
+    "outputs/week3_local_validation/ridge.joblib": "7b559776033e926950848a2cec2ec6e0d551a7bb8c53e5ba4e9b4a5fcb7641e1",
+    "outputs/week3_local_validation/forest.joblib": "66aa080d7cb2903fe238f4f551b7854138b391338a0c5f6dec7b3b83e562564b",
+    "outputs/week3_local_validation/tree.joblib": "e4204e180bff3e1e17eec0cc4801f7b112d44ab6efc3790fb8f55ded854ba5fb"
+  },
+  "test_used_for_selection": false,
+  "prior_holdout_exposure": "Nov-Dec holdout previously evaluated for tree, Chronos and Graph; Ridge and RandomForest were added after those results were seen. This is a revised comparison, not an untouched confirmatory holdout.",
+  "annotation_update": {
+    "change": "docstrings, comments and dependency-file cleanup",
+    "executable_ast_unchanged": true,
+    "active_requirements_unchanged": true,
+    "previous_experiment_hashes": {
+      "code/airquality/dataset.py": "b0a9c6fde8ac96f8ce012e686a66bfea902a281f85d73442da261982bc00ac8d",
+      "code/airquality/model_data.py": "e79d760edc045edcaf872177c76da7b11fbf6460d2fa9c3a975345ac5871052b",
+      "code/airquality/models/tree.py": "30c3dc3877d3fcf654778a0332c037694fb1d3240ba1b81e52fedc8886e58463",
+      "code/airquality/models/local.py": "d9dc7efbaa860bacdadaeae05f9101f97b8cd3c2bf101f02cc89e2ebabc9ef0e",
+      "code/airquality/study.py": "e193c99dd9c1019a4de84772345aed3fc07c1fce1e4cec24850ee24c8bc019e8",
+      "code/airquality/study_artifacts.py": "36173b81745a992a091da130d51bf5a399bc685ad1402b6e3b2cfe5ca5454c22",
+      "code/airquality/evaluation.py": "69a51dcdb1a0dd70b547ddb134a9dc3765523cfe82dc102c4d5855b8bdf6fbe2",
+      "code/airquality/forecast_schema.py": "f472d414243dc3f00dd18f157df3d77f5ee1192ead9c6866e8119bf6a715a0ff",
+      "code/airquality/events.py": "1ee6f6800ebb78a3aef780a5ce332f54b5dd96d8fe48928e8493a1e2f0f5cbaa",
+      "requirements.txt": "a8a0032193425f47b65a63771d42ad5c218e5fb9313697f1a7177ab73fba90ed",
+      "data/PurpleAirSF-1H/data.npz": "65841cd8babd73b6eab637948cc3ff5816883c5d400bf550086810785dc12c16",
+      "data/PurpleAirSF-1H/IDs.json": "75c6f4cc76d9222d1ce608c5855c27c0a1d88d513d703a2a7fe20b5fe94c832d",
+      "data/PurpleAirSF-1H/sensor_loc.csv": "84c7c5cc2f06e38a62ee36cfd1ffd0f81fb101b988ffa99d8b57cb6688562ffa"
+    },
+    "source_snapshot": "outputs/comment_cleanup_20261125T001653893645Z/sources_before.json",
+    "source_snapshot_sha256": "f64414865ca86a41422e7ae2c9de6da41d4d06a9c50fb390d23b8d3e5f9534c3"
+  }
+}

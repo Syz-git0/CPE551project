@@ -1,0 +1,40 @@
+{
+  "training_counts": {
+    "1": 650830,
+    "6": 650275
+  },
+  "feature_names": [
+    "pm25_current",
+    "pm25_lag_1h",
+    "pm25_lag_3h",
+    "pm25_lag_6h",
+    "pm25_lag_24h",
+    "pm25_mean_6h",
+    "pm25_std_6h",
+    "pm25_mean_24h",
+    "pm25_std_24h",
+    "humidity",
+    "temperature",
+    "pressure",
+    "latitude",
+    "longitude",
+    "neighbor_1_lag_0h",
+    "neighbor_2_lag_0h",
+    "neighbor_3_lag_0h",
+    "neighbor_4_lag_0h",
+    "neighbor_5_lag_0h",
+    "neighbor_1_lag_1h",
+    "neighbor_2_lag_1h",
+    "neighbor_3_lag_1h",
+    "neighbor_4_lag_1h",
+    "neighbor_5_lag_1h",
+    "neighbor_1_lag_6h",
+    "neighbor_2_lag_6h",
+    "neighbor_3_lag_6h",
+    "neighbor_4_lag_6h",
+    "neighbor_5_lag_6h",
+    "neighbor_mean",
+    "neighbor_valid_count",
+    "local_minus_neighbor"
+  ]
+}

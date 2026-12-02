@@ -26,6 +26,7 @@ class FittedForecaster:
 
 
 def _select_training(features, targets, horizon):
+    """Pair training features with usable observations for one horizon."""
     selected = targets.loc[targets.horizon_hours == horizon]
     keys = pd.MultiIndex.from_frame(selected[FEATURE_KEYS])
     inputs = features.reindex(keys).to_numpy(dtype=float, na_value=np.nan)
@@ -40,7 +41,7 @@ def fit_forecaster(train_features: pd.DataFrame, train_targets: pd.DataFrame, *,
                    horizons=(1, 6), random_state: int = 42) -> FittedForecaster:
     """Fit tree models; require later validation and caller-supplied causal features."""
     if model_name in {"chronos", "graph"}:
-        raise NotImplementedError("The public DataFrame adapter currently supports tree; other models remain local experiments")
+        raise NotImplementedError("The public DataFrame adapter currently supports tree; neural experiments use optional.neural_models")
     if model_name != "tree":
         raise ValueError("model_name must be tree for the current public adapter")
     horizons = validate_horizons(horizons)

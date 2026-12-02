@@ -1,93 +1,61 @@
-# Public Forecasting Workflow
+# Public forecasting workflow
 
-Shengyong Zhang · Group 21 · 2026-11-23
+Shengyong Zhang · Group 21 · 2026-11-24
 
-The formal path uses the reviewed DataFrame interface and the global neighbor
-HistGradientBoosting configuration already checked locally. It requires only
-the dependencies in the root `requirements.txt`; it does not import `modeltest/`
-or require PyTorch, pretrained weights or private paths. Chronos-2 and Graph
-WaveNet remain experimental alternatives outside this public adapter.
-
-## Run
-
-From the project root, using the environment described in [setup](setup.md):
+This example uses the reviewed tree DataFrame API and strict persistence.
+Install the root `requirements.txt`, then run from the project root:
 
 ```bash
 python code/forecast_demo.py
 python -m pytest -q
 ```
 
-Alternatively, run all cells in `main.ipynb` with the Group 21 Air Quality
-kernel. The notebook loads real data, demonstrates preprocessing/replay, then
-trains and evaluates the public forecaster. Generated files go to the ignored
-`outputs/forecasting_validation/` folder. `--output` selects another directory;
-existing result filenames there are replaced when rerunning the demo.
+The demo trains on January–August 2022 and evaluates September–October only.
+Every sensor uses the same UTC boundaries. Targets crossing a split boundary
+are removed. Outputs go to `outputs/forecasting_validation/`; `--output` selects
+another folder. Rerunning the demo replaces files there.
 
-## Inputs and API
+## Inputs and prediction
 
-`prepare_forecast_inputs` in `airquality.forecast_inputs` is a demonstration
-adapter until Christina's feature producer is connected. It builds a numeric
-DataFrame indexed by `sensor_id` and UTC `forecast_origin`, separate target
-labels, and an observation table indexed by `sensor_id` and UTC `utc`.
-It uses current PM2.5, 1/3/6/24-hour lags, complete 6/24-hour rolling statistics,
-available environmental measurements, coordinates and five-neighbor history.
-Missing grid hours and incomplete windows stay NaN; no window is shortened.
+`prepare_forecast_inputs` builds features, separate targets and observations
+until Christina's feature producer is connected. Features use current PM2.5,
+1/3/6/24-hour lags, complete 6/24-hour rolling statistics, humidity, temperature,
+pressure, coordinates and five-neighbor history. Neighbor features include
+lags 0/1/6 h, mean, valid count and local difference. Missing hours/windows stay
+NaN. The caller must keep any custom features causal.
 
-`fit_forecaster(..., model_name="tree")` fits one estimator per requested horizon
-and stores the feature schema and eligible training counts. Native missing
-feature handling avoids a fitted imputer. Validation is scored after fitting,
-without refitting or using a random holdout. The input table's feature names
-and raw measurement definition must be consistent. Arbitrary future information
-inside a user-supplied numeric feature cannot be detected automatically.
+`fit_forecaster(..., model_name="tree")` fits one HistGradientBoosting model per
+horizon and stores its feature schema and training counts. It handles partial
+NaN inputs directly. Validation is scored after training, without refitting.
+`predict_forecasts` reads no targets; missing or all-missing rows are unavailable.
+`predict_persistence` requires a finite, nonnegative reading at issuance and
+returns its source time and age. Full schemas are in the
+[interface](forecasting_interface.md).
 
-`predict_forecasts(model, features, forecast_origins)` returns prediction records
-without reading targets. Unknown/all-missing feature rows are returned as
-unavailable. Partial NaN features are supported and their counts are reported.
-`predict_persistence(observations, forecast_origins)` requires a finite
-nonnegative concentration exactly at each origin. Missing/invalid readings
-produce NaN and a reason. Source time and age are retained for both horizons.
-An explicitly positive `max_age_hours` permits bounded historical reuse; the
-reviewed default and demonstration always use zero.
+## Evaluation and outputs
 
-## Chronology and comparison
+Both horizons use the same six-hour-bounded schedule: 1,458 validation origins,
+with six boundary origins reported separately. Scoring uses common valid targets
+and predictions for each sensor/horizon. Negative model predictions are scored
+without clipping; invalid targets or persistence readings are excluded. Missing
+model rows exclude that case for all methods. No common cases gives an
+unavailable score.
 
-Training is `[2022-01-01, 2022-09-01)`, validation is
-`[2022-09-01, 2022-11-01)`, and the final test is reserved. Every sensor uses
-the same UTC boundaries. `chronological_split` removes labels whose target
-crosses a boundary. The demo constructs no labels at or after November 1.
-Current/lagged observations before training can supply historical context.
+`candidate_count = paired_count + excluded_count`. Saved files contain separate
+model/baseline predictions, aligned `records.csv`, MAE/RMSE in `scores.csv`,
+`excluded.csv`, `boundary_exclusions.csv` and `configuration.json`. Per-row
+reasons and `excluded_reason_counts` explain exclusions; reason counts may overlap.
+The timing decorator records elapsed time and success/failure, preserving errors.
 
-The headline validation comparison uses origins whose six-hour target is
-inside validation for both horizons. This leaves 1,458 origins and reports
-six excluded boundary origins separately. Within that schedule,
-`evaluate_forecasts` uses the intersection of valid observed targets,
-persistence predictions and every requested model's prediction. Each sensor
-and horizon has its own scores. Finite negative model predictions are scored
-without clipping; invalid observed/persistence concentrations are excluded.
+For sensor `147831`, tree validation MAE/RMSE is 1.1289/1.7461 at one hour and
+3.0078/4.2622 at six hours. One-hour error is higher than persistence. Readings
+are uncorrected `pm2.5_atm`, with `provisional` dates. Hourly predictions need a
+valid daily average before AQI conversion.
 
-`candidate_count = paired_count + excluded_count`. Per-row reasons and a JSON
-`excluded_reason_counts` field explain exclusions. Reason counts can overlap
-when several inputs are unusable. Missing model records exclude that candidate
-for all methods. No common pairs produces an unavailable score, not zero error.
-The current packaged validation has zero missing-data exclusions; tests exercise
-missing/invalid readings, model rows and targets explicitly.
+## Week 3 comparison
 
-## Saved files and limitations
-
-`predictions.csv` and `persistence.csv` retain separate outputs. `records.csv`
-contains aligned targets, predictions, eligibility and reasons. `scores.csv`
-contains MAE/RMSE, counts and provisional metadata. `excluded.csv` preserves
-excluded evaluation rows; `boundary_exclusions.csv` records the origin-schedule
-purge. `configuration.json` records dates, feature names and training counts.
-The timing decorator logs success/failure and elapsed time without changing
-return values or suppressing the original exception.
-
-For the packaged sensor `147831`, the formal tree path reproduces the local
-C configuration: one-hour MAE/RMSE about 1.1289/1.7461 and six-hour values
-3.0078/4.2622 ug/m3. These are validation results, not final test results.
-No improvement over persistence is claimed for the one-hour model.
-
-Source observations remain unchanged. Forecasts use uncorrected `pm2.5_atm`;
-calibration is unsupported here. All PurpleAir-dependent records and scores
-remain `provisional`. Hourly concentrations are not converted directly to AQI.
-Event and model-family comparisons remain in the local experiment reports.
+`main.ipynb` also compares Ridge, RandomForest and HistGradientBoosting locally
+and checks queue forecasts against batch results. The default workflow validates
+only; `include_test=True` enables the frozen test and next-day stage. See
+[reproduction](reproduction.md), [results](week3_results.md) and
+[data provenance](data_package.md).
