@@ -39,7 +39,7 @@ PM2.5 concentrations are **24-hour averages in µg/m³**, not individual hourly 
 
 These national EPA categories apply specifically in San Francisco. Using the same scale does not make measurements from different instruments _interchangeable_.
 
-Our observations cover 2021–2023. We use the same 2024 breakpoints for both series in our historical daily comparison.
+Our observations cover 2021–2023. The breakpoint version used for historical AQI comparisons will be documented separately.
 
 #### Authoritative Sources
 
@@ -50,10 +50,33 @@ Our observations cover 2021–2023. We use the same 2024 breakpoints for both se
 [Air Quality Index (AQI) for Particulate Matter](https://www.epa.gov/system/files/documents/2024-02/pm-naaqs-air-quality-index-fact-sheet.pdf)
 
 
-The program reads PurpleAirSF-1H (`data.npz`, `sensor_loc.csv` and `IDs.json`) and EPA AirData. We used Bay Area Air Quality Management District (BAAQMD) records for background. PurpleAirSF identifies 112 sensors, 13,633 time steps, and 19 measurement fields, with sensor IDs and coordinates. Our EPA selections include 2022 PM2.5 FRM/FEM mass (88101), non-FRM/FEM mass (88502), PMc mass (86101), PM2.5 speciation, and county AQI, as well as hourly 88101 files for 2021-2023.  PMc focuses on coarse particulate matter rather than a PM2.5 subtype, and the speciation will further describe the particle composition. So these are separate supporting measurements instead of interchangeable targets, but they assess where compatible observations exist. We do not currently plan to use any synthetic datasets, we’ve documented sources, reuse questions, and sampling limitations.
+ For our data and scoping process, our sources include: PurpleAirSF-1H (data.npy, sensor_loc.csv, IDs.json, and map.html), EPA AirData, and Bay Area Air Quality Management District (BAAQMD) monitoring records (2021-2023). PurpleAirSF identifies 112 sensors, 13,633 time steps, and 19 measurement fields, with array dimensions and timestamp metadata. Our EPA selections include 2022 PM2.5 FRM/FEM mass (88101), non-FRM/FEM mass (88502), PMc mass (86101), PM2.5 speciation, and county AQI, as well as hourly 88101 files for 2021-2023.  PMc focuses on course particulate matter rather than a PM2.5 subtype, and the speciation will further describe the particle composition. So these are separate supporting measurements instead if interchangeable targets, but they assess where compatible observations exist. We do not currently plan to use any synthetic datasets, we’ve documented sources, reuse permissions, and sampling limitations.  
  _For the EPA hourly component, the repository now includes San Francisco County subsets extracted from the original 2021, 2022, and 2023 hourly 88101 CSVs. Christina filtered these files using California state code `06` and San Francisco County code `075`, retaining all 24 original columns and all matching records without averaging or changing measurement values or timestamps. The resulting files; `hourly_88101_2021_sf.zip`, `hourly_88101_2022_sf.zip`, and `hourly_88101_2023_sf.zip` are stored in `data/epa/`, alongside the five **original** daily EPA ZIPs. The original nationwide hourly files remain the documented sources; the SF subsets provide the geographically relevant hourly observations packaged with the project. The extraction process is recorded in `EPA_SF_Hourly_Extraction.ipynb`._ 
 
+For processing and forecasting, we will clean invalid and duplicate records as well as standardize timestamps and units to sufficiently match sensors to the suitable reference stations. The trailing 6hr and 24hr concentration averages will summarize trends alongside unsmoothed hourly readings so spikes remain visible, and a rolling average baseline can be compared with random forest using the lagged target readings, distance weighted nearby sensor readings, aligned humidity, temperature, and wind speed (where available). The primary horizons are one and six hours ahead and next day mean predictions are extensions. So the features will use data and information available at the forecast time.  
+
+Lastly, for the validation as well as the program outputs we’ll use chronological training, validation, as well as test periods to account for future data leakage, and for preprocessing and model fitting we’ll solely use training data. We will compare forecast and observed PM2.5 using mean absolute error and root mean squared error (MAE/RMSE) and assess elevated event detection. The deterministic EPA piecewise linear function that is commonly used (interpolation helper) will convert valid daily PM2.5 concentration averages into a PM2.5 AQI sub index documented with completeness, truncation, rounding, and breakpoint version. The rolling windows are trend
+
+## Data and running the program
+
+Air quality data and loading utilities for Group 21.
+
+- [EPA 2022 datasets](docs/epa_data.md): the five original daily ZIP files are now supplied under `data/epa/`, replacing the previously documented `data/EPA2022/` location. These archives can be read directly without extracting or recompressing.
+- [EPA hourly San Francisco subsets](data/epa/data_manifest.md): `hourly_88101_2021_sf.zip`, `hourly_88101_2022_sf.zip`, and `hourly_88101_2023_sf.zip` are supplied under `data/epa/`. Each contains its corresponding `_sf.csv`, retaining all original columns and records matching San Francisco County.
+- [EPA source inventory](epa_inventory/epa_source_inventory.md): documents the eight original EPA sources and three derived SF hourly subsets.
+- [PurpleAir data](docs/purpleair_data.md): observations and sensor metadata under `data/PurpleAirSF-1H/`.
+- [Data format and loaders](docs/data_format.md).
+- [BAAQMD Public Data Center](https://www.baaqmd.gov/en/Public-Data-Center): provides local monitoring information for interpreting reference observations and checking compatible hourly to daily concentration comparisons. EPA and BAAQMD records from the same underlying monitor must not be counted as independent observations. **The website (BAAQMD) is a reference source, not a live control for the program** 
+
+Install dependencies with `python -m pip install -r requirements.txt`. The existing loader command is `python code/main.py`, intended to load PurpleAir and report the San Francisco County records in the five daily EPA ZIPs. Run `python -m pytest` to check the loaders.
+
+**Integration update:** The loader paths and supporting documentation need to reflect `data/epa/`. The three SF hourly archives also require loading/preprocessing integration. Their upload does not establish that the existing command already processes them.
+
+The original nationwide EPA hourly archive remains designated for local storage in `data/archive/epa_hourly/`, excluded from Git. The default program does not require that full nationwide archive. The three SF hourly subsets are separately included in `data/epa/` so their observations are available from the repository without requiring the nationwide files.
+
 ## Models and evaluation
+
+Shengyong Zhang · December 2, 2026
 
 We forecast hourly PM2.5 at PurpleAir sensor `147831`, one and six hours ahead.
 The target is the raw `pm2.5_atm` concentration in µg/m³. We apply no sensor
@@ -124,17 +147,6 @@ versus 5.8721 / 9.4491 µg/m³ for the tree).
 unitless PM2.5 sub-index using the 2024 breakpoints. County AQI is shown
 separately for context. [Daily comparison](docs/aqi_reference_validation.md)
 
-## Data and running the program
-
-Air quality data and loading utilities for Group 21.
-
-- [EPA 2022 datasets](docs/epa_data.md): the five original daily ZIP files are now supplied under `data/epa/`, replacing the previously documented `data/EPA2022/` location. These archives can be read directly without extracting or recompressing.
-- [EPA hourly San Francisco subsets](data/epa/data_manifest.md): `hourly_88101_2021_sf.zip`, `hourly_88101_2022_sf.zip`, and `hourly_88101_2023_sf.zip` are supplied under `data/epa/`. Each contains its corresponding `_sf.csv`, retaining all original columns and records matching San Francisco County.
-- [EPA source inventory](epa_inventory/epa_source_inventory.md): documents the eight original EPA sources and three derived SF hourly subsets.
-- [PurpleAir data](docs/purpleair_data.md): observations and sensor metadata under `data/PurpleAirSF-1H/`.
-- [Data format and loaders](docs/data_format.md).
-- [BAAQMD Public Data Center](https://www.baaqmd.gov/en/Public-Data-Center): provides local monitoring information for interpreting reference observations and checking compatible hourly to daily concentration comparisons. EPA and BAAQMD records from the same underlying monitor must not be counted as independent observations. **The website (BAAQMD) is a reference source, not a live control for the program** 
-
 ### Run from the project root
 
 Use Python 3.14. On macOS, create and activate the environment.
@@ -156,7 +168,7 @@ python code/run_study.py notebook
 python -m pytest -q -rs
 ```
 
-The program reads the packaged NPZ and ZIP files directly. The loader writes
+This run used the packaged PurpleAir NPZ and all eight EPA ZIPs, including the three San Francisco hourly subsets. The loader writes
 cleaned hourly and daily tables to `outputs/prepared_data/`. The notebook
 writes the shared-feature comparison to `outputs/feature_baseline_notebook/`
 and the pooled validation scores and figures to `outputs/week3_compact_validation/`.
