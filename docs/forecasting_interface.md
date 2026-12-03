@@ -2,9 +2,9 @@
 
 Shengyong Zhang · Group 21 · Updated 2026-11-24
 
-The reviewed DataFrame adapter supports HistGradientBoosting with
-`model_name="tree"`. Ridge and RandomForest use the separate
-[study workflow](reproduction.md). Chronos and Graph remain optional backends.
+The DataFrame API fits gradient boosting (`model_name="tree"`) or a random
+forest (`model_name="random_forest"`). The pooled Week 3 models use the
+[study workflow](reproduction.md).
 
 ## Public API
 
@@ -46,3 +46,30 @@ aligned records and scores on common valid cases, including `excluded_count`,
 `excluded_reason_counts` and per-row reasons. Hourly outputs remain PM2.5;
 AQI conversion requires a valid daily mean. Dates remain `provisional`.
 See [forecasting.md](forecasting.md) for the runnable example.
+
+## Week 2 shared features and baseline
+
+Christina's `features.build_feature_tables` builds one sensor's feature table
+and a separate target table. Its default neighbor lags use inverse-distance
+weights within 5 km. It also records which weather readings are available.
+The notebook passes the observation history and forecast origins to
+`baseline.predict_rolling_average` for the six-hour rolling baseline.
+
+In the notebook, we call `build_feature_tables` for sensor `147831` with
+January–August 2022 training origins. Both targets stay inside the training
+period. We pass all 32 shared feature columns and the separate labels to
+`fit_forecaster(..., model_name="random_forest")`. Each horizon has its own
+median imputer and 100-tree forest fitted on training pairs. For validation,
+we reuse Christina's September–October feature table and her baseline outputs.
+
+The table shows validation errors in µg/m³. All three methods used the same
+1,458 observations per horizon. The notebook saves the scores and paired rows
+in `outputs/feature_baseline_notebook/shared_forest_validation_{scores,records}.csv`.
+
+| Method | 1 h MAE | 1 h RMSE | 6 h MAE | 6 h RMSE |
+|---|---:|---:|---:|---:|
+| Random forest (shared features) | 1.0993 | 1.7467 | 2.9799 | 4.3571 |
+| Six-hour rolling average | 2.0111 | 2.9382 | 3.3198 | 4.6970 |
+| Persistence | 1.0960 | 1.7213 | 3.0837 | 4.4450 |
+
+The published Week 3 forest pools sensors and uses `model_data.tree_features`. Its final scores are reported separately in [Week 3 results](week3_results.md).

@@ -11,6 +11,7 @@ from .dataset import SchemaError
 from .evaluation import mean_absolute_error, root_mean_squared_error
 from .forecast_schema import (FEATURE_KEYS, metadata, validate_features, validate_horizons,
                               validate_index, validate_rows, validate_times)
+from .models import RandomForestForecaster
 from .timing import timed
 
 
@@ -23,6 +24,7 @@ class FittedForecaster:
     training_counts: dict
     validation_scores: pd.DataFrame
     measurement: dict
+    model_name: str = "hist_gradient_boosting"
 
 
 def _select_training(features, targets, horizon):
@@ -41,9 +43,9 @@ def fit_forecaster(train_features: pd.DataFrame, train_targets: pd.DataFrame, *,
                    horizons=(1, 6), random_state: int = 42) -> FittedForecaster:
     """Fit tree models; require later validation and caller-supplied causal features."""
     if model_name in {"chronos", "graph"}:
-        raise NotImplementedError("The public DataFrame adapter currently supports tree; neural experiments use optional.neural_models")
-    if model_name != "tree":
-        raise ValueError("model_name must be tree for the current public adapter")
+        raise NotImplementedError("Neural experiments use optional.neural_models")
+    if model_name not in {"tree", "random_forest"}:
+        raise ValueError("model_name must be tree or random_forest")
     horizons = validate_horizons(horizons)
     validate_features(train_features)
     validate_rows(train_targets, value_column="observed")
@@ -77,16 +79,20 @@ def fit_forecaster(train_features: pd.DataFrame, train_targets: pd.DataFrame, *,
         inputs, observed, excluded = _select_training(train_features, train_targets, horizon)
         if not len(observed):
             raise ValueError(f"No eligible training pairs for horizon {horizon}")
-        estimator = HistGradientBoostingRegressor(
-            max_iter=100, max_leaf_nodes=31, min_samples_leaf=20,
-            learning_rate=0.05, l2_regularization=1.0,
-            early_stopping=False, random_state=random_state,
-        )
+        if model_name == "random_forest":
+            estimator = RandomForestForecaster(random_state=random_state).make_estimator()
+        else:
+            estimator = HistGradientBoostingRegressor(
+                max_iter=100, max_leaf_nodes=31, min_samples_leaf=20,
+                learning_rate=0.05, l2_regularization=1.0,
+                early_stopping=False, random_state=random_state,
+            )
         estimator.fit(inputs, observed)
         estimators[horizon] = estimator
         counts[horizon] = {"fitted_count": len(observed), "excluded_count": excluded}
     fitted = FittedForecaster(estimators, tuple(train_features.columns), horizons,
-                             counts, pd.DataFrame(), metadata(train_features))
+                             counts, pd.DataFrame(), metadata(train_features),
+                             "hist_gradient_boosting" if model_name == "tree" else model_name)
     if validation_features is not None:
         scores = []
         for horizon, estimator in estimators.items():
@@ -129,7 +135,7 @@ def predict_forecasts(model: FittedForecaster, features: pd.DataFrame,
         result["target_time"] = result.forecast_origin + pd.Timedelta(hours=horizon)
         result["horizon_hours"] = horizon
         result["model_prediction"] = predicted
-        result["model_name"] = "hist_gradient_boosting"
+        result["model_name"] = model.model_name
         result["prediction_status"] = np.where(valid, "available", "unavailable")
         result["status_reason"] = reason
         result["missing_feature_count"] = np.isnan(values).sum(axis=1)

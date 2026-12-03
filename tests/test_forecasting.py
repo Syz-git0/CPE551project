@@ -317,3 +317,23 @@ def test_timing_preserves_return_values_metadata_and_exception(caplog):
             fail()
     assert caught.value is original and example.__doc__ == "Original docstring."
     assert [record.function_status for record in caplog.records] == ["success", "failed"]
+
+
+def test_random_forest_uses_shared_feature_table(dataset):
+    """Train a forest on the shared columns and predict both horizons by name."""
+    from sklearn.ensemble import RandomForestRegressor
+    from airquality.features import build_feature_tables
+
+    features, targets = build_feature_tables(dataset, "147831")
+    train_x, train_y = chronological_split(features, targets, start="2022-08-28", end="2022-09-01")
+    val_x, val_y = chronological_split(features, targets, start="2022-09-01", end="2022-09-04")
+    model = fit_forecaster(train_x, train_y, model_name="random_forest",
+                           validation_features=val_x, validation_targets=val_y)
+    assert model.feature_names == tuple(features.columns)
+    assert "neighbor_pm25_lag_0h" in model.feature_names
+    assert all(isinstance(estimator[-1], RandomForestRegressor)
+               for estimator in model.estimators.values())
+    predictions = predict_forecasts(model, val_x.iloc[:, ::-1], val_x.index[:3])
+    assert predictions.model_name.eq("random_forest").all()
+    assert predictions.groupby("horizon_hours").size().to_dict() == {1: 3, 6: 3}
+    assert np.isfinite(predictions.model_prediction).all()

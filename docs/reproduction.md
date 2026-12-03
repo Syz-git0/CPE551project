@@ -55,6 +55,39 @@ equivalence record in `annotation_update`. Changed inputs require a new validati
 `run_week3_workflow(..., include_test=True)` also enables the test and next-day
 stage. Custom settings must match between validation and test commands.
 
+## Packaged-data check
+
+On December 2, 2026, we followed the README on an Apple silicon Mac running
+macOS 27.2.1. We used a local clone of `b445910` with the pending shared-feature
+changes to the forecaster, tests and notebook. We started with the tracked
+data files, no prior outputs and a new Python 3.14.7 environment.
+The run used NumPy 2.5.4, pandas 3.1.1, scikit-learn 1.9.1, matplotlib 3.11.2,
+ipykernel 7.4.0 and pytest 9.2.0.
+
+| Step | Result |
+|---|---|
+| Check and load data | All 11 SHA-256 checks passed. The loader read eight EPA ZIPs and found 12,430 valid hourly pairs and 350 complete pairs across 361 selected daily reference dates. |
+| Run the notebook | 17 nonempty code cells ran in 305.6 seconds. The pooled models trained from scratch. All 96 queue predictions matched the batch run. |
+| Run the default tests | 354 passed, 2 skipped and 5 optional neural tests deselected. |
+| Install the optional packages and run `python -m pytest -q -rs --neural-models` | 359 passed and 2 skipped. Both skips require a historical EPA file outside the data package. |
+
+In the development checkout, the historical EPA file was available and all 361
+tests passed with the same test switch.
+
+We recalculated the shared-feature, pooled hourly and next-day MAE and RMSE
+from the paired prediction rows and checked the rounded values in the reports.
+All eight pooled validation rows from the fresh run matched the published
+scores within 1e-12. We checked the event counts against the hourly and episode
+records. The six published validation and test figures matched the replotted
+figures pixel for pixel, as did the three figures in the historical appendix.
+The notebook displayed the same numerical results in the new folder. Only the
+paths and training log changed.
+
+The daily AQI comparison produced 569 dates, including 350 eligible pairs and
+219 unavailable days. The separate county context table contained 364 dates.
+We read the saved hourly and next-day test scores from the original study.
+This run covered macOS. Windows remains unverified.
+
 ## Study setup
 
 We train on January–August 2022, validate on September–October and test on

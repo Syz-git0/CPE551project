@@ -18,7 +18,7 @@ another folder. Rerunning the demo replaces files there.
 ## Inputs and prediction
 
 `prepare_forecast_inputs` builds features, separate targets and observations
-until Christina's feature producer is connected. Features use current PM2.5,
+for the gradient boosting demo. Features use current PM2.5,
 1/3/6/24-hour lags, complete 6/24-hour rolling statistics, humidity, temperature,
 pressure, coordinates and five-neighbor history. Neighbor features include
 lags 0/1/6 h, mean, valid count and local difference. Missing hours/windows stay
@@ -51,6 +51,8 @@ For sensor `147831`, tree validation MAE/RMSE is 1.1289/1.7461 at one hour and
 3.0078/4.2622 at six hours. One-hour error is higher than persistence. Readings
 are uncorrected `pm2.5_atm`, with `provisional` dates. Hourly predictions need a
 valid daily average before AQI conversion.
+
+The notebook also trains a random forest on Christina's shared feature table and scores it alongside her rolling average. See the [shared feature results](forecasting_interface.md#week-2-shared-features-and-baseline).
 
 ## Week 3 comparison
 
