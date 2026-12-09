@@ -17,6 +17,7 @@ from airquality.epa_files import read_epa_file_names
 from airquality.epa_hourly import read_epa_hourly_zip
 from airquality.aqi_validator import AQIValidator
 from airquality.preprocessing import hourly_overlap_summary
+from airquality.reference_agreement import export_reference_agreement
 
 
 def main():
@@ -69,6 +70,10 @@ def main():
 
     daily = validator.prepare_daily(hourly_epa)
     comparison = validator.compare()
+    agreement_folder = (
+        Path(__file__).resolve().parents[1] / "daily_reference_results"
+    )
+    export_reference_agreement(validator, agreement_folder)
     print("\nParticulate classes consumed by the pipeline:")
     print(validator.particulate_audit.to_string(index=False))
 
