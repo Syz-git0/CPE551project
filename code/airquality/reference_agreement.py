@@ -108,43 +108,120 @@ def export_reference_agreement(validator, destination):
 
     start = max(records.index.min(), reference_dates.min())
     end = min(records.index.max(), reference_dates.max())
-    in_period = (records.index >= start) & (records.index <= end)
+ # Export only dates within the selected reference and target period.
+    records = records.loc[
+        (records.index >= start) & (records.index <= end)
+    ].copy()
+    if records.empty:
+        raise ValueError("The target and reference periods do not overlap.")
 
-    target = pd.to_numeric(records["purpleair_daily_mean"], errors="raise")
-    ref = pd.to_numeric(records["epa_reference_mean"], errors="raise")
+    in_period = np.ones(len(records), dtype=bool)
 
-    target_ok = (
-        np.isfinite(target)
-        & target.ge(0)
-        & records["purpleair_valid_hours"].eq(24)
+    # Use the source daily record so a recorded negative mean stays visible.
+    selected = selected.copy()
+    selected.index = pd.DatetimeIndex(
+        pd.to_datetime(selected["Date Local"], errors="raise")
     )
-    ref_ok = np.isfinite(ref) & ref.ge(0)
+    if selected.index.has_duplicates:
+        raise ValueError("Duplicate selected EPA daily reference dates.")
 
-    records["agreement_eligible"] = in_period & target_ok & ref_ok
+    present = pd.Series(records.index.isin(selected.index), index=records.index)
 
-    # Preserve every applicable exclusion reason.
+    if "Arithmetic Mean" in selected.columns:
+        reference_mean = pd.to_numeric(
+            selected["Arithmetic Mean"], errors="raise"
+        ).reindex(records.index)
+    else:
+        # Keeps the existing controlled test fixture usable.
+        reference_mean = pd.to_numeric(
+            records["epa_reference_mean"], errors="raise"
+        ).where(present)
+
+    target_mean = pd.to_numeric(
+        records["purpleair_daily_mean"], errors="raise"
+    )
+    valid_hours = pd.to_numeric(
+        records["purpleair_valid_hours"], errors="raise"
+    )
+
+    target_valid = (
+        np.isfinite(target_mean)
+        & target_mean.ge(0)
+        & valid_hours.eq(24)
+    )
+    reference_valid = (
+        present
+        & np.isfinite(reference_mean)
+        & reference_mean.ge(0)
+    )
+    eligible = target_valid & reference_valid
+
+    records["epa_reference_record_present"] = present
+    records["epa_reference_mean_raw"] = reference_mean
+    records["epa_reference_mean"] = reference_mean
+    records["agreement_eligible"] = eligible
+
+    records["purpleair_daily_status"] = np.where(
+        target_valid,
+        "complete_24_valid_hours",
+        "incomplete_or_invalid_daily_concentration",
+    )
+    records["epa_reference_status"] = np.select(
+        [
+            ~present,
+            reference_mean.lt(0),
+            ~np.isfinite(reference_mean),
+        ],
+        [
+            "record_absent",
+            "negative_recorded_mean_excluded_by_project_policy",
+            "nonfinite_recorded_mean",
+        ],
+        default="available",
+    )
+
     records["exclusion_reason"] = [
         "; ".join(
             reason
             for failed, reason in (
                 (
-                    not period,
-                    "Outside the available reference/target period",
+                    not target_ok,
+                    f"PurpleAir: {int(hours)} valid hours; 24 required",
                 ),
                 (
-                    not target_valid,
-                    "Target lacks 24 valid hourly concentrations",
-                ),
-                (
-                    not reference_valid,
-                    "Missing or invalid compatible EPA daily mean",
+                    not reference_ok,
+                    f"EPA: {epa_status}",
                 ),
             )
             if failed
+        ) or "not_excluded"
+        for target_ok, reference_ok, hours, epa_status in zip(
+            target_valid,
+            reference_valid,
+            valid_hours,
+            records["epa_reference_status"],
         )
-        for period, target_valid, reference_valid
-        in zip(in_period, target_ok, ref_ok)
     ]
+
+    # Preserve each available source AQI even when its partner is absent.
+    for concentration, available, column in (
+        (target_mean, target_valid, "purpleair_aqi_2024"),
+        (reference_mean, reference_valid, "epa_reference_aqi_2024"),
+    ):
+        records[column] = pd.Series(
+            pd.NA, index=records.index, dtype="Int64"
+        )
+        records.loc[available, column] = list(
+            map(convert_pm25_to_aqi, concentration.loc[available])
+        )
+
+    records["concentration_difference"] = (
+        target_mean - reference_mean
+    ).where(eligible)
+    records["pm25_aqi_difference_2024"] = (
+        records["purpleair_aqi_2024"]
+        - records["epa_reference_aqi_2024"]
+    ).where(eligible)
 
     records["period_start_utc"] = (
         records.index.tz_localize("UTC") + pd.Timedelta(hours=8)
@@ -152,40 +229,9 @@ def export_reference_agreement(validator, destination):
     records["period_end_utc_exclusive"] = (
         records["period_start_utc"] + pd.Timedelta(hours=24)
     )
-
+    records["purpleair_timestamp_status"] = records["timestamp_status"]
+    records["epa_timestamp_status"] = "source_recorded_local_date"
     records["county_aqi_role"] = "context_only"
-    records["reference_completeness_basis"] = (
-        "Source daily mean; source completeness not independently certified"
-    )
-    records["epa_reported_aqi_basis"] = "Not independently established"
-    records["reference_aqi_basis"] = (
-        "Recalculated from daily concentration using project breakpoints"
-    )
-
-    eligible = records["agreement_eligible"]
-
-    if not eligible.any():
-        raise ValueError(
-            "No eligible daily pairs; no agreement summary can be calculated."
-        )
-
-    # Apply the same conversion function and breakpoint version to both sources.
-    for concentration, column in (
-        (target, "purpleair_aqi_2024"),
-        (ref, "epa_reference_aqi_2024"),
-    ):
-        records[column] = pd.Series(
-            pd.NA, index=records.index, dtype="Int64"
-        )
-        records.loc[eligible, column] = list(
-            map(convert_pm25_to_aqi, concentration.loc[eligible])
-        )
-
-    records["concentration_difference"] = (target - ref).where(eligible)
-    records["pm25_aqi_difference_2024"] = (
-        records["purpleair_aqi_2024"]
-        - records["epa_reference_aqi_2024"]
-    )
 
     pairs = records.loc[eligible]
     summaries = []
@@ -221,7 +267,7 @@ def export_reference_agreement(validator, destination):
                 "Uncorrected PurpleAir sensor versus EPA station"
             ),
             "reference_completeness_basis": (
-                records["reference_completeness_basis"].iloc[0]
+                "Source daily mean; source completeness not independently certified"
             ),
             **error_summary(pairs[left], pairs[right]),
         })
@@ -235,14 +281,17 @@ def export_reference_agreement(validator, destination):
     records.to_csv(
         folder / "daily_comparison_records.csv",
         index_label="local_date",
+        na_rep="NA",
     )
     records.loc[~eligible].to_csv(
         folder / "excluded_daily_records.csv",
         index_label="local_date",
+        na_rep="NA",
     )
     summary.to_csv(
         folder / "daily_agreement_summary.csv",
         index=False,
+        na_rep="NA",
     )
 
     print("\nDaily reference agreement:", flush=True)
