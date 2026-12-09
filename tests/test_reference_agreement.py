@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from airquality.aqi import AQI_BREAKPOINT_VERSION
 from airquality.reference_agreement import (
@@ -120,3 +121,39 @@ class ReferenceAgreementTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+    def test_source_aqi_survives_missing_partner():
+        validator = example_validator()
+    # Remove an interior reference date while retaining the period endpoints.
+        validator.reference_daily = validator.reference_daily.drop(index=1)
+
+    with tempfile.TemporaryDirectory() as directory:
+        records, _ = export_reference_agreement(validator, directory)
+
+    day = records.index[1]
+    assert pd.notna(records.loc[day, "purpleair_aqi_2024"])
+    assert pd.isna(records.loc[day, "epa_reference_aqi_2024"])
+    assert pd.isna(records.loc[day, "pm25_aqi_difference_2024"])
+    assert not records.loc[day, "agreement_eligible"]
+
+
+def test_aqi_boundaries_and_invalid_inputs():
+    from airquality.aqi import (
+        calculate_window_average,
+        convert_pm25_to_aqi,
+    )
+
+    assert convert_pm25_to_aqi(9.0) == 50
+    assert convert_pm25_to_aqi(9.1) == 51
+    assert convert_pm25_to_aqi(35.4) == 100
+    assert convert_pm25_to_aqi(35.5) == 101
+    assert convert_pm25_to_aqi(35.4999) == 100
+    assert calculate_window_average([15.9] * 24, 24) == 15.9
+
+    with pytest.raises(ValueError):
+        calculate_window_average([15.9] * 23, 24)
+    with pytest.raises(ValueError):
+        convert_pm25_to_aqi(-0.4)
+    with pytest.raises(ValueError):
+        convert_pm25_to_aqi(float("nan"))
+    with pytest.raises(TypeError):
+        convert_pm25_to_aqi("15.9")
