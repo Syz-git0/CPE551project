@@ -88,6 +88,17 @@ The daily AQI comparison produced 569 dates, including 350 eligible pairs and
 We read the saved hourly and next-day test scores from the original study.
 This run covered macOS. Windows remains unverified.
 
+## December 11 follow-up
+
+We repeated the packaged-data run from `f67ff9c` with the restored model/replay
+notebook sections and the missing-reference regression collected by pytest.
+A new default-only environment ran all 18 nonempty notebook cells and passed
+360 tests, with two historical-data skips. Fixed-setting hourly and next-day
+test inference reproduced the published results. The optional neural contracts
+were checked separately in the development environment. See
+[final verification and handoff](final_verification.md) for the recorded
+commands, comparisons and remaining submission items.
+
 ## Study setup
 
 We train on January–August 2022, validate on September–October and test on
