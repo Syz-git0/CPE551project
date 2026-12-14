@@ -119,12 +119,11 @@ class ReferenceAgreementTests(unittest.TestCase):
                 export_reference_agreement(validator, directory)
 
 
-if __name__ == "__main__":
-    unittest.main()
-    def test_source_aqi_survives_missing_partner():
-        validator = example_validator()
+def test_source_aqi_survives_missing_partner():
+    """Retain the target AQI when its reference date is absent."""
+    validator = example_validator()
     # Remove an interior reference date while retaining the period endpoints.
-        validator.reference_daily = validator.reference_daily.drop(index=1)
+    validator.reference_daily = validator.reference_daily.drop(index=1)
 
     with tempfile.TemporaryDirectory() as directory:
         records, _ = export_reference_agreement(validator, directory)
@@ -157,3 +156,7 @@ def test_aqi_boundaries_and_invalid_inputs():
         convert_pm25_to_aqi(float("nan"))
     with pytest.raises(TypeError):
         convert_pm25_to_aqi("15.9")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -174,3 +174,10 @@ writes the shared-feature comparison to `outputs/feature_baseline_notebook/`
 and the pooled validation scores and figures to `outputs/week3_compact_validation/`.
 On the first run it fits the validation models. The last cell reads the saved
 hourly and next-day test results. [Independent run and environment](docs/reproduction.md#packaged-data-check)
+
+### December 11 verification and handoff
+
+The restored combined notebook and default dependencies passed a clean Mac
+run. Fixed-setting hourly and next-day results were reproduced. Test outcomes,
+contributions, demo order and remaining handoff items are in
+[final verification](docs/final_verification.md).

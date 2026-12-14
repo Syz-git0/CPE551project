@@ -49,5 +49,260 @@
     "fresh_kernel_nonempty_code_cells_executed": 16,
     "notebook_seconds": 24.4,
     "notebook_final_output": "Two tables loaded from the published hourly and next-day test CSV files."
+  },
+  "final_verification": {
+    "verified_on": "2026-12-11",
+    "base_commit": "f67ff9c08e8afefce440f179a7cbed1432029964",
+    "scope": "Base revision with local notebook restoration and collected missing-reference regression",
+    "default_only_environment": {
+      "python": "3.14.7",
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "packages": {
+        "numpy": "2.5.4",
+        "pandas": "3.1.1",
+        "scikit-learn": "1.9.1",
+        "matplotlib": "3.11.2",
+        "pytest": "9.2.0",
+        "ipykernel": "7.4.0",
+        "nbclient": "0.10.2",
+        "nbformat": "5.10.4",
+        "scipy": "1.18.1",
+        "joblib": "1.6.0",
+        "pillow": "13.0.0",
+        "jupyter-client": "8.10.0"
+      },
+      "torch_installed": false
+    },
+    "absolute_and_relative_tolerance": 1e-12,
+    "published_settings_unchanged": true,
+    "published_selection_unchanged": true,
+    "hourly_test_inference_repeated": true,
+    "next_day_selection_and_test_repeated": true,
+    "notebook_nonempty_code_cells": 18,
+    "queue_batch_matched_predictions": 96,
+    "comparisons": {
+      "validation": {
+        "prediction_rows": 8748,
+        "score_rows": 8,
+        "event_summary_rows": 8,
+        "raw_predictions_match": true,
+        "scores_match": true,
+        "hourly_events_and_episodes_match": true
+      },
+      "test": {
+        "prediction_rows": 8748,
+        "score_rows": 8,
+        "event_summary_rows": 8,
+        "raw_predictions_match": true,
+        "scores_match": true,
+        "hourly_events_and_episodes_match": true
+      },
+      "next_day": {
+        "validation": {
+          "paired_days": 60,
+          "raw_records_match": true,
+          "scores_match": true
+        },
+        "test": {
+          "paired_days": 60,
+          "raw_records_match": true,
+          "scores_match": true
+        }
+      },
+      "shared_features": {
+        "validation_score_rows": 6
+      },
+      "daily_reference": {
+        "daily_comparison_records": 365,
+        "daily_agreement_summary": 2,
+        "excluded_daily_records": 15
+      }
+    },
+    "plots": {
+      "validation/actual_predictions.png": {
+        "identical_pixels": true
+      },
+      "validation/forecast_errors.png": {
+        "identical_pixels": true
+      },
+      "validation/event_results.png": {
+        "identical_pixels": true
+      },
+      "test/actual_predictions.png": {
+        "identical_pixels": true
+      },
+      "test/forecast_errors.png": {
+        "identical_pixels": true
+      },
+      "test/event_results.png": {
+        "identical_pixels": true
+      }
+    },
+    "experiment_hashes": {
+      "code/airquality/dataset.py": "78fb0ec7672d7fb237a9e7a20866aed8d136cb8de53631b85609a1e814dfa8c1",
+      "code/airquality/model_data.py": "ac6f143ed497b4a28a7ebd9c659f5aa2f16e81be07f83b6df6674cea5801f10f",
+      "code/airquality/models.py": "62a6e88929cbb3812021f25bdd19fce826b4c2ad685c635dd01f168e47e03fa6",
+      "code/airquality/study.py": "ba70f7cc209b349bc6222d320c20fcc12557561f1c66c2697863fc601e91f9e3",
+      "code/airquality/replay.py": "63e8175901264bf2ce766d08ee3d576b2c38fbf62769c41539603e6ba5302979",
+      "code/airquality/evaluation.py": "24cb2bb419b0a1f9ad63d5db974e227bf35e6928f01758b52622468f5b6a7c7b",
+      "code/airquality/forecast_schema.py": "a2d3af169691099c55a14081d416e081ad3aa7ecc4e62a416c9be7226c24f8c4",
+      "code/airquality/events.py": "01ad09ed58dedfad76408f2934f29947c06eb664e8afc4d228b104ab1848908c",
+      "requirements.txt": "4ae7b8becf9c8bb46d2ec53806100b6703885a3a91eb7a6a7904494724ee602b",
+      "code/run_study.py": "78c42f6eeb3965f5a85b4bfbc3cae4e119119c10ad776374b8ebac109b2c0927",
+      "data/PurpleAirSF-1H/data.npz": "65841cd8babd73b6eab637948cc3ff5816883c5d400bf550086810785dc12c16",
+      "data/PurpleAirSF-1H/IDs.json": "75c6f4cc76d9222d1ce608c5855c27c0a1d88d513d703a2a7fe20b5fe94c832d",
+      "data/PurpleAirSF-1H/sensor_loc.csv": "84c7c5cc2f06e38a62ee36cfd1ffd0f81fb101b988ffa99d8b57cb6688562ffa"
+    },
+    "local_patch_hashes": {
+      "tests/test_reference_agreement.py": "2ef6e5f8bbcf0a841fb961bf2aa07a5507696ed82f467d1ffea0ed98c5fbbe35",
+      "main.ipynb": "bc42708c7c70db76b17038b6bd1f0457eb82a4ee0a99c6d9535be8865ace12f3"
+    },
+    "pipeline_commands": [
+      {
+        "step": "check_data",
+        "command": [
+          "python",
+          "code/run_study.py",
+          "check-data"
+        ],
+        "exit_code": 0,
+        "seconds": 12.093
+      },
+      {
+        "step": "epa_archives",
+        "command": [
+          "python",
+          "code/sync_epa.py"
+        ],
+        "exit_code": 0,
+        "seconds": 1.175
+      },
+      {
+        "step": "prepare_data",
+        "command": [
+          "python",
+          "code/main.py",
+          "--output",
+          "outputs/prepared_data"
+        ],
+        "exit_code": 0,
+        "seconds": 10.119
+      },
+      {
+        "step": "notebook",
+        "command": [
+          "python",
+          "code/run_study.py",
+          "notebook"
+        ],
+        "exit_code": 0,
+        "seconds": 318.707
+      },
+      {
+        "step": "default_tests",
+        "command": [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "-rs",
+          "-p",
+          "no:cacheprovider"
+        ],
+        "exit_code": 0,
+        "seconds": 12.302
+      },
+      {
+        "step": "dependency_check",
+        "command": [
+          "python",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.25
+      }
+    ],
+    "model_commands": [
+      {
+        "step": "repeat_frozen_selection",
+        "command": [
+          "python",
+          "code/run_study.py",
+          "freeze",
+          "outputs/week3_compact_validation",
+          "--output",
+          "outputs/week3_compact_selection.json"
+        ],
+        "seconds": 1.281,
+        "exit_code": 0
+      },
+      {
+        "step": "repeat_hourly_test",
+        "command": [
+          "python",
+          "code/run_study.py",
+          "--split",
+          "test",
+          "--selection",
+          "outputs/week3_compact_selection.json",
+          "--output",
+          "outputs/week3_compact_test"
+        ],
+        "seconds": 5.491,
+        "exit_code": 0
+      },
+      {
+        "step": "repeat_queue_and_daily",
+        "command": [
+          "python",
+          "-c",
+          "from pathlib import Path; from airquality.study import run_week3_workflow; result=run_week3_workflow(None,Path.cwd(),include_test=True); print(\"Matched queue predictions:\",len(result[\"replay\"])); print(\"Daily splits:\",list(result[\"next_day\"]))"
+        ],
+        "seconds": 7.122,
+        "exit_code": 0
+      }
+    ],
+    "published_results_overwritten": false,
+    "remote_writes_performed": false,
+    "clean_setup": {
+      "tracked_source_inputs_only": true,
+      "new_virtual_environment": true,
+      "prior_outputs_reused": false,
+      "dependencies_checked": true
+    },
+    "default_tests": {
+      "passed": 360,
+      "skipped": 2,
+      "optional_deselected": 5,
+      "skip_reason": "Optional historical EPA archive is not in the data package"
+    },
+    "optional_neural_tests": {
+      "passed": 5,
+      "environment": "Existing development environment; separate from default-only clean setup",
+      "downloads_performed": false
+    },
+    "missing_reference_regression_collected": true,
+    "repository": {
+      "url": "https://github.com/Syz-git0/CPE551project",
+      "is_private": true,
+      "checked_on": "2026-12-11"
+    },
+    "external_pending": [
+      "Stevens ID and contribution handoff",
+      "Video and Unlisted-link review",
+      "Dataset redistribution confirmation",
+      "Public and member access",
+      "Manual verification commit and upload",
+      "Final Canvas submission and confirmation"
+    ],
+    "reference_artifact_hashes": {
+      "outputs/week3_local_validation/predictions.csv": "d3e1297da9bc20ba4c1896bae82a2e6654a4d9c9edd2d1a0a0a00df577e065f2",
+      "outputs/week3_local_test/predictions.csv": "85a465208e9f79082a86b55c2c3e48a3d4e28c13f5336bb20a1851a9d08eb2f7",
+      "outputs/week3_local_next_day/validation_records.csv": "b0e0a5c9ff9c74cbb697055965def9db1384b0ba9a72b27213331582b219ae9b",
+      "outputs/week3_local_next_day/test_records.csv": "5e02dce3dddd7fc08e67c1457492a1b4a65924b0874b97e55e617039045a9fb1",
+      "data/source_manifest.json": "285945c35753ffd3594515a2960205ba4bc1abd9a88eb458b0782aebf1f8494f"
+    }
   }
 }
