@@ -269,3 +269,7 @@ Additional explanatory reference:
 https://aqihub.info/methods
 
 The additional explanatory website is not the authority for the implementation. The calculation conventions and breakpoint values are based on EPA guidance.
+
+The module code/airquality/aqi.py contains a file header describing its purpose, units, and AQI breakpoint version.
+The calculate_window_average(readings, window) docstring defines its inputs, complete-window requirement, output, and errors. Its calculation comment explains why decimal arithmetic preserves repeated concentrations before AQI truncation.
+The convert_pm25_to_aqi(daily_average) docstring defines the daily concentration input, PM2.5 AQI sub-index output, breakpoint version, and input errors. Comments in that function explain concentration truncation and final half-up rounding. The standalone if __name__ == "__main__": block demonstrates calling both functions. The behavior is tested in tests/test_aqi_precision.py.
