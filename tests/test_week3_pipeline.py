@@ -1,7 +1,9 @@
 """Test week3 pipeline."""
 
 from copy import deepcopy
+import ast
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -17,6 +19,18 @@ from airquality.model_data import load_data, positions, tree_features
 from airquality.models import GlobalGradientBoosting
 from airquality.study import next_day_inputs, run_next_day_study
 from airquality.study import validate_frozen_selection
+
+
+def test_main_notebook_is_valid_and_code_compiles():
+    """Catch malformed notebook merges and invalid Python before the demo."""
+    import nbformat
+
+    path = Path(__file__).resolve().parents[1] / "main.ipynb"
+    notebook = nbformat.read(path, as_version=4)
+    nbformat.validate(notebook)
+    for cell in notebook.cells:
+        if cell.cell_type == "code":
+            ast.parse(cell.source)
 
 
 def dataset_from(data):
