@@ -1,8 +1,8 @@
 # Public Forecasting Workflow
 
-Shengyong Zhang · Group 21 · 2026-11-24
+**Shengyong Zhang**| Group 21 | 2026-11-24|
 
-Christina Bennett · Group 21 · 2026-12-01
+**Christina Bennett**| Group 21 | 2026-12-01|
 
 
 Our forecasting demo uses the reviewed tree DataFrame API and strict persistence. Please install the dependencies listed in the root `requirements.txt`, then run these commands from the project root:
