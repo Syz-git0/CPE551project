@@ -59,8 +59,11 @@ In the notebook, we call `build_feature_tables` for sensor `147831` with
 January–August 2022 training origins. Both targets stay inside the training
 period. We pass all 32 shared feature columns and the separate labels to
 `fit_forecaster(..., model_name="random_forest")`. Each horizon has its own
-median imputer and 100-tree forest fitted on training pairs. For validation,
-we reuse Christina's September–October feature table and her baseline outputs.
+median imputer and 100-tree forest fitted on training pairs. The maximum depth
+is 16, each leaf requires at least 20 samples and each tree uses a 25% bootstrap
+sample. For validation, we call `predict_forecasts` on Christina's
+September–October feature table and score it with her rolling baseline and
+strict persistence.
 
 The table shows validation errors in µg/m³. All three methods used the same
 1,458 observations per horizon. The notebook saves the scores and paired rows

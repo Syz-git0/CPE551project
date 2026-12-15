@@ -32,6 +32,7 @@ from .replay import replay_forecasts
 
 DEFAULT_MODELS = ["ridge", "forest", "tree"]
 LOCAL_MODELS = DEFAULT_MODELS
+MODEL_PACKAGES = ("numpy", "pandas", "scikit-learn", "scipy", "joblib", "threadpoolctl")
 SETTING_NAMES = ("sensor_id", "variant", "seed", "tree_iterations", "ridge_alpha",
                  "forest_trees", "forest_depth", "forest_min_leaf", "forest_max_samples", "threads")
 
@@ -46,7 +47,17 @@ def experiment_hashes() -> dict:
     files += [PROJECT_ROOT / "data/PurpleAirSF-1H" / name for name in (
         "data.npz", "IDs.json", "sensor_loc.csv",
     )]
-    return {str(path.relative_to(PROJECT_ROOT)): file_digest(path) for path in files}
+    return {path.relative_to(PROJECT_ROOT).as_posix(): file_digest(path) for path in files}
+
+
+def _portable_hashes(hashes: dict) -> dict:
+    """Read hash keys written with either platform's path separator."""
+    return {name.replace("\\", "/"): digest for name, digest in hashes.items()}
+
+
+def _model_package_versions() -> dict:
+    """Return installed versions used to fit and load local models."""
+    return {name: importlib.metadata.version(name) for name in MODEL_PACKAGES}
 
 
 def freeze_selection(validation_folder: Path, destination: Path) -> dict:
@@ -59,8 +70,11 @@ def freeze_selection(validation_folder: Path, destination: Path) -> dict:
             or config["data_folder"] is not None
             or config["models"] != LOCAL_MODELS or status["status"] != "success"):
         raise ValueError("Selection requires a successful full local three-family validation run")
-    if config.get("experiment_hashes") != experiment_hashes():
+    if _portable_hashes(config.get("experiment_hashes", {})) != experiment_hashes():
         raise ValueError("Model code, dependencies or data changed since validation; rerun validation")
+    model_packages = _model_package_versions()
+    if any(config.get("packages", {}).get(name) != version for name, version in model_packages.items()):
+        raise ValueError("Installed model package versions changed since validation; rerun validation")
     scores = pd.read_csv(folder / "scores.csv")
     if set(scores.horizon_hours) != {1, 6} or not scores.mae.notna().all():
         raise ValueError("Selection requires valid scores at both horizons")
@@ -78,10 +92,11 @@ def freeze_selection(validation_folder: Path, destination: Path) -> dict:
               "settings": {name: config[name] for name in SETTING_NAMES}, "splits": SPLITS,
               "event_threshold": float(scores.event_threshold.iloc[0]),
               "models": LOCAL_MODELS, "timestamp_status": "provisional",
-              "validation_folder": str(folder.resolve().relative_to(PROJECT_ROOT)),
+              "validation_folder": folder.resolve().relative_to(PROJECT_ROOT).as_posix(),
               "validation_scores_sha256": file_digest(folder / "scores.csv"),
               "experiment_hashes": experiment_hashes(),
-              "checkpoint_hashes": {str(path.resolve().relative_to(PROJECT_ROOT)): file_digest(path)
+              "packages": model_packages,
+              "checkpoint_hashes": {path.resolve().relative_to(PROJECT_ROOT).as_posix(): file_digest(path)
                                     for path in checkpoints},
               "test_used_for_selection": False,
               "prior_holdout_exposure": "Nov-Dec holdout previously evaluated for tree, Chronos and Graph; "
@@ -106,11 +121,14 @@ def validate_frozen_selection(args) -> dict:
     for name, value in frozen["settings"].items():
         if getattr(args, name) != value:
             raise ValueError(f"Final setting {name} differs from the frozen validation choice")
-    if frozen["experiment_hashes"] != experiment_hashes():
+    if _portable_hashes(frozen["experiment_hashes"]) != experiment_hashes():
         raise ValueError("Model code, dependencies or data changed after selection")
-    for name, digest in frozen["checkpoint_hashes"].items():
+    if "packages" in frozen and frozen["packages"] != _model_package_versions():
+        raise ValueError("Installed model package versions changed after selection")
+    for name, digest in _portable_hashes(frozen["checkpoint_hashes"]).items():
         if file_digest(PROJECT_ROOT / name) != digest:
             raise ValueError(f"Fitted artifact changed after selection: {name}")
+    frozen["validation_folder"] = frozen["validation_folder"].replace("\\", "/")
     folder = PROJECT_ROOT / frozen["validation_folder"]
     if file_digest(folder / "scores.csv") != frozen["validation_scores_sha256"]:
         raise ValueError("Validation scores changed after selection")
@@ -163,7 +181,7 @@ def save_study_report(data, records: pd.DataFrame, output: Path, threshold: floa
               "false_alarm_hours": cases.loc[cases.classification == "false_positive"]}
     for name, table in tables.items():
         if name == "scores" and preserve_scores:
-            original = pd.read_csv(output / "scores.csv", dtype={"sensor_id": str}, float_precision="round_trip")
+            original = pd.read_csv(output / "scores.csv", dtype={"sensor_id": str})
             pd.testing.assert_frame_equal(original.reset_index(drop=True), table.reset_index(drop=True),
                                            check_dtype=False, check_exact=False, rtol=1e-10, atol=1e-10)
             continue
@@ -265,8 +283,8 @@ def run_study(args):
                          mode="integration_check" if args.quick else "experiment",
                          python=platform.python_version(), platform=platform.platform())
     configuration["experiment_hashes"] = experiment_hashes()
-    configuration["packages"] = {}
-    for name in ("numpy", "pandas", "scikit-learn", "torch", "chronos-forecasting", "transformers"):
+    configuration["packages"] = _model_package_versions()
+    for name in ("torch", "chronos-forecasting", "transformers"):
         try:
             configuration["packages"][name] = importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError:
@@ -391,20 +409,22 @@ def run_week3_workflow(dataset, project_root: Path, *, include_test: bool = Fals
             raise ValueError(f"Incomplete study in {folder}; inspect its run.log and use a new output directory")
     frozen = None
     if include_test:
-        frozen = json.loads(selection_path.read_text())
-        args = SimpleNamespace(**frozen["settings"], selection=selection_path)
-        validate_frozen_selection(args)
+        settings = json.loads(selection_path.read_text())["settings"]
+        frozen = validate_frozen_selection(SimpleNamespace(**settings, selection=selection_path))
     data = load_data(dataset=dataset)
     result = {"selection": frozen, "reused_fitted_artifacts": reused}
+    model_packages = _model_package_versions()
     for folder, split in runs:
-        records = pd.read_csv(folder / "predictions.csv", dtype={"sensor_id": str}, float_precision="round_trip",
+        records = pd.read_csv(folder / "predictions.csv", dtype={"sensor_id": str},
                                parse_dates=["forecast_origin", "target_time"])
         configuration = json.loads((folder / "configuration.json").read_text())
         if (configuration["split"] != split or configuration["sensor_id"] != "147831"
                 or configuration["models"] != ["ridge", "forest", "tree"]):
             raise ValueError("Saved study has incompatible split or sensor")
-        if configuration.get("experiment_hashes") != experiment_hashes():
-            raise ValueError("Saved validation is stale; rerun in a new output directory")
+        if (_portable_hashes(configuration.get("experiment_hashes", {})) != experiment_hashes()
+                or any(configuration.get("packages", {}).get(name) != version
+                       for name, version in model_packages.items())):
+            raise ValueError(f"Saved study is stale; move {folder} aside and rerun")
         threshold = float(pd.read_csv(folder / "scores.csv").event_threshold.iloc[0])
         save_study_report(data, records, folder, threshold, configuration,
                            preserve_scores=True)
@@ -416,7 +436,7 @@ def run_week3_workflow(dataset, project_root: Path, *, include_test: bool = Fals
         replay = pd.DataFrame(replay_forecasts(data, model,
             start=replay_start, end=replay_start + pd.Timedelta(days=2),
             context_hours=25, model_name="hist_gradient_boosting_neighbors"))
-    batch = pd.read_csv((test if include_test else validation) / "tree_predictions.csv", dtype={"sensor_id": str}, float_precision="round_trip",
+    batch = pd.read_csv((test if include_test else validation) / "tree_predictions.csv", dtype={"sensor_id": str},
                          parse_dates=["forecast_origin", "target_time"])
     keys = ["sensor_id", "forecast_origin", "target_time", "horizon_hours"]
     matched = replay.merge(batch[keys + ["model_prediction"]], on=keys, validate="one_to_one",

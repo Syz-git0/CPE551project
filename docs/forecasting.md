@@ -64,9 +64,10 @@ Our notebook also trains a random forest on Christina's shared features. We comp
 
 ## Week 3 Comparison
 
-`main.ipynb` also compares Ridge, RandomForest and HistGradientBoosting locally
-and checks queue forecasts against batch results. The default workflow validates
-only; `include_test=True` enables the frozen test and next-day stage. See
+`main.ipynb` also compares Ridge, RandomForest and HistGradientBoosting locally,
+checks queue forecasts against batch results, and displays the saved hourly
+test and next-day scores. The reproduction instructions show how to regenerate
+test and next-day outputs using the frozen study workflow. See
 [reproduction](reproduction.md), [results](week3_results.md) and
 [data provenance](data_package.md).
 

@@ -234,6 +234,11 @@ def export_reference_agreement(validator, destination):
     records["county_aqi_role"] = "context_only"
 
     pairs = records.loc[eligible]
+    if pairs.empty:
+        raise ValueError(
+            f"No eligible daily PurpleAir/EPA pairs from {start.date()} to {end.date()}. "
+            "Check the PurpleAir hourly coverage and EPA reference dates."
+        )
     summaries = []
 
     for measure, left, right, units in (
