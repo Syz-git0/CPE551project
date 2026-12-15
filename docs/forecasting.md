@@ -2,6 +2,8 @@
 
 Shengyong Zhang · Group 21 · 2026-11-24
 
+Christina Bennett · Group 21 · 2026-12-14
+
 This example uses the reviewed tree DataFrame API and strict persistence.
 Install the root `requirements.txt`, then run from the project root:
 
@@ -54,6 +56,11 @@ valid daily average before AQI conversion.
 
 The notebook also trains a random forest on Christina's shared feature table and scores it alongside her rolling average. See the [shared feature results](forecasting_interface.md#week-2-shared-features-and-baseline).
 
+Christina’s build_feature_tables creates separate one-hour and six-hour targets for each UTC forecast origin. Target lags and distance-weighted nearby-sensor features use observations available at or before that origin. Missing neighbors and insufficient target history remain explicitly unavailable rather than being filled. The six-hour rolling-average baseline requires all six valid hourly readings ending at the origin; incomplete windows produce an unavailable prediction for both horizons. Training uses January–August 2022, and the shared comparison uses September–October 2022 validation origins whose targets remain within that period.
+
+
+In the shared-feature comparison in main.ipynb, the random forest and six-hour rolling-average baseline use sensor 147831, the same validation origins and observed targets, and horizons of one and six hours. Each method is scored on the same 1,458 paired rows per horizon, with zero exclusions. The notebook displays the scores and four scatter plots. These results compare hourly PM2.5 concentrations, not daily AQI.
+
 ## Week 3 comparison
 
 `main.ipynb` also compares Ridge, RandomForest and HistGradientBoosting locally
@@ -61,3 +68,10 @@ and checks queue forecasts against batch results. The default workflow validates
 only; `include_test=True` enables the frozen test and next-day stage. See
 [reproduction](reproduction.md), [results](week3_results.md) and
 [data provenance](data_package.md).
+
+## Interactive Sensor Map 
+
+Interactive map created by Christina Bennett. The notebook generates the map with Folium using the selected sensor and reference locations and the eligible neighbors recorded by build_feature_tables.
+
+
+To reproduce the interactive sensor map, install the root requirements.txt and run main.ipynb from the repository root through the sensor-map cell. That cell reads the packaged PurpleAir sensor coordinates, the selected EPA daily reference coordinates, and the neighbors selected by build_feature_tables. It writes code/airquality/sensor_map.html. Open that HTML file in a web browser ( an internet connection is needed for the OpenStreetMap tiles). **Dark blue** marks PurpleAir target 147831, **black** marks EPA site 06-075-0005 POC 3, and **steel blue** marks eligible nearby PurpleAir sensors. Click markers for identities and neighbor distances. The outlined circle shows the configured _5 km radius_.
