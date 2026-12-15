@@ -11,7 +11,8 @@ exports. I also completed forecasting, evaluation, timing, event,
 next-day and plotting work. The forest connects to Christina's shared features
 and rolling baseline. Christina handles the AQI/reference and video work.
 
-Main commits: `6af6e46`, `426d61f`, `9295fdb`, `b445910`, `03c8080`, `a2c1642`.
+Shengyong Zhang Main commits: `6af6e46`, `426d61f`, `9295fdb`, `b445910`, `03c8080`, `a2c1642`.
+Christina Bennett Main commits: (will be added after reviewing commit history before filming)
 
 ## Verification
 
