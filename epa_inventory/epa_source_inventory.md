@@ -1,9 +1,9 @@
-Christina Bennett · Group 21 · 2026-11-12 · 
-_Latest Update: 2026-11-13_ 
 
-This is the Environmental Protection Agency (EPA) source inventory for the Air Quality Index and Pollution Particulate (PM2.5) program. It documents the eight original EPA source datasets and the three San Francisco County hourly subsets extracted from the original 2021, 2022, and 2023 hourly files. The sources, data, and detail contained here **_also includes for correlative reference:_** Bay Area Air Quality Management District, PurpleAir-SF, California Air Resources Board (CARB), Site Information for San Francisco-Arkansas Street. 
+**Christina Bennett| cbennett1@stevens.edu | ID: 20044294 | Group 21 |** 
 
-The repository’s data/epa/ folder contains the five original daily ZIPs and the three San Francisco hourly subset ZIPs.
+This is the Environmental Protection Agency (EPA) source inventory for the Air Quality Index and Pollution Particulate (PM2.5) program. This file documents the eight original EPA source datasets and the three San Francisco County hourly subsets extracted from the original 2021, 2022, and 2023 hourly files. Our sources, data, and details contained here **_also include for correlative reference:_** Bay Area Air Quality Management District, PurpleAir-SF, California Air Resources Board (CARB), Site Information for San Francisco-Arkansas Street. 
+
+Our repository’s data/epa/ folder contains the five original daily ZIPs and the three San Francisco hourly subset ZIPs.
 
 This inventory covers (1) [exact archive/internal filenames],(2) [sizes],
 (3)[data shapes], (4) [row counts], (5) [measurement fields], (6) [units],(7) [timestamps], 
