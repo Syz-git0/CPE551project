@@ -1,7 +1,7 @@
 # CPE551project
 
 ## Our Python program will analyze historical San Francisco air quality and forecast PM2.5 concentrations to support earlier pollution warnings for residents, community organizations, and air quality agencies. 
-
+Christina Bennett 11-15-2026
 
 Two engineers; **Christina Bennett & Shengyong Zhang**, have built a program intended to provide accurate, fast paced predictions of harmful pollutants adversely effecting air quality index, and thus human health.
 
