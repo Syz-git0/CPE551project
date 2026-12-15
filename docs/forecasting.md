@@ -2,7 +2,7 @@
 
 Shengyong Zhang · Group 21 · 2026-11-24
 
-Christina Bennett · Group 21 · 2026-12-14
+Christina Bennett · Group 21 · 2026-12-01
 
 This example uses the reviewed tree DataFrame API and strict persistence.
 Install the root `requirements.txt`, then run from the project root:
@@ -82,3 +82,7 @@ To reproduce the interactive sensor map, install the root requirements.txt and r
 The particulate inheritance and subclass behavior are implemented in code/airquality/particulates.py and checked by tests/test_particulates.py. Geographic eligibility and inverse-distance weighting are implemented in code/airquality/features.py and checked by tests/test_spatial_lag_features.py. Forecast-origin pairing and prevention of future-data leakage are checked by tests/test_feature_causality.py. Complete rolling windows and unavailable predictions for missing hours or insufficient history are checked by tests/test_baseline_windows.py. All 60 tests in these four files passed.
 
 Two functional loops are for lag in lag_hours in features.py’s build_feature_tables, which constructs features at each requested lag, and for lag in range(window_hours - 1, -1, -1) in baseline.py’s predict_rolling_average, which examines the hours in each baseline window. Two functional conditions are if min_neighbors > max_neighbors in build_feature_tables, which rejects an impossible neighbor requirement, and if complete[position] in predict_rolling_average, which permits a prediction only for a complete valid window.
+
+## Mutable and immutable type evidence. 
+
+In code/airquality/features.py, build_feature_tables creates the mutable list target_columns and changes it with target_columns.append(target_column). It also creates the mutable dictionary feature_columns and adds entries such as feature_columns[target_column] = .... The default lag_hours=(0, 1, 2, 3, 6, 12, 24) and horizons=(1, 6) are immutable tuples; max_distance_km=5.0 is a number, and feature="pm2.5_atm" is a string. In code/airquality/baseline.py, predict_rolling_average builds the mutable columns and reasons lists with .append(), while its default horizons=(1, 6) is a tuple. These are uses in functional code, not invented examples.
