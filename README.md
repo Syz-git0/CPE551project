@@ -1,35 +1,37 @@
-# CPE551project
+## Air Quality & PM2.5 - Programming & Predictive Modeling of Environmental Harm & Human Health
 
-## Our Python program will analyze historical San Francisco air quality and forecast PM2.5 concentrations to support earlier pollution warnings for residents, community organizations, and air quality agencies. 
-Christina Bennett 11-15-2026
+**Group 21 CPE-551-WS1**
 
-Two engineers; **Christina Bennett & Shengyong Zhang**, have built a program intended to provide accurate, fast paced predictions of harmful pollutants adversely effecting air quality index, and thus human health.
+**Christina Bennett**| cbennett1@stevens.edu | ID: 20044294 |
 
-
-
-
-### The Problem: 
-Larger cities such as San Francisco often have higher levels of pollution due to various factors like transportation, population, congestion, construction, etc. As a result, increased levels of pollution leads to diminished air quality index, and an increase of harmful pollution particulates such as _PM2.5_ which has direct negative implications on human health. PM2.5 consists of very fine and tiny particles more easily inhaled by the human lungs, and AQI [Air Quality Index] predictions such as on mobile devices, often notify individuals of harmful AQI levels when they're already outside, or only few hours before, leaving less time to prepare and adjust. 
-
-### How We Plan To Solve: 
-Thus, our program intends to solve for (1) accuracy and (2) notification time, by implementing the methods and approach explained in detail below. We intend to create a program that will notify populations of harmful AQI levels with a larger notification window, while maintaining accuracy of predictions. Additionally, we intend to enhance the usefulness and awareness of this notification, thus giving humans who may be outside at any given moment, or intend to be (traveling, working, attending an event, etc) an earlier alert of when AQI levels are projected to be harmful, and when those levels illustrate direct implications of particulates like PM2.5 (and substrates detailed), that can potentially result in inhalation of those harmful particles, and effect ones' lungs/overall health. 
+**Shengyong Zhang**| szhang107@stevens.edu | ID: 20052422 | 
 
 
-The primary goal of our program is to evaluate both prediction accuracy and advance notice of elevated pollution, using past readings from a target sensor and nearby sensors. Our period of observation includes 2021-2023, and our comparisons will account for overlapping dates, locations, units, and measurement intervals. 
 
+## Project Audience, Description, Functionalities, & Overview, 
 
-## What is 'Good' and What is 'Hazardous' 
+Christina Bennett and Shengyong Zhang have developed a Python program to analyze historical **San Francisco** air quality and forecast fine particulate matter (**PM2.5**) concentrations. Our project investigates whether forecasts made before elevated pollution occurs can provide useful advance information for residents, community organizations, and air-quality analysts. We evaluate prediction error and the timing of forecasts.
 
-(please see data/ )
+### Our Problem 
 
-### EPA AQI and Daily PM2.5 Categories Applicable to San Francisco
+PM2.5 consists of fine airborne particles that can be inhaled deep into the lungs. Pollution can vary by hour and location, so knowing only a daily air-quality category may not show when a shorter period of elevated PM2.5 occurs. People planning travel, work, or outdoor activities benefit from information available before exposure. Thus, our program studies historical measurements and evaluates one-hour and six-hour forecasts to assess the potential for earlier pollution warnings.
 
-The program uses EPA's AQI framework when interpreting compatible EPA, PurpleAirSF, and BAAQMD observations. The table below presents the most recent **updated EPA breakpoints**, effective May 6, 2024.
+### What Our Program Does
 
-PM2.5 concentrations are **24-hour averages in µg/m³**, not individual hourly readings. AQI is unitless.
+Our program reads packaged PurpleAirSF-1H observations, sensor metadata, and EPA monitoring records. It validates measurement types, units, coordinates, and concentrations, aligns compatible observations, and identifies missing or incomplete data. Our program also constructs forecast features from a target sensor's past readings, distance-weighted readings from eligible nearby sensors, and supported humidity, temperature, and pressure readings. Our Jupyter notebook displays the target, EPA reference monitor, and selected neighboring sensors on an interactive map.
 
-| Category | AQI Range | Daily PM2.5 Concentration (µg/m³) |
-|---|---|---|
+Our programs forecasting models predict hourly PM2.5 concentrations _one_ and _six_ hours ahead. We compare predictions with persistence and a six-hour rolling-average baseline on _matched observations, forecast origins, target times, and horizons._ Chronological training, validation, and test periods help keep future observations out of forecast inputs. **The results include mean absolute error (MAE), root mean squared error (RMSE), plots, elevated-event analysis, next-day analysis, and historical replay.**
+
+We've created a separate daily validation workflow that forms eligible daily PM2.5 concentration averages, converts them to PM2.5 AQI sub-indices using documented EPA breakpoints, and compares compatible records with an EPA reference monitor. County AQI is shown separately as context. This program distinguishes hourly concentration forecasts, rolling concentration trends, daily PM2.5 sub-index values, and contextual county AQI.
+
+### What is “Good” & What Is “Hazardous”?
+
+#### EPA AQI and Daily PM2.5 Categories Applicable to San Francisco
+
+Our program uses EPA's AQI framework when interpreting _compatible_ observations. The table below presents the updated EPA PM2.5 breakpoints effective May 6, 2024. PM2.5 concentrations are **24-hour averages in µg/m³**, not individual hourly readings. AQI is unitless.
+
+| Category | AQI range | Daily PM2.5 concentration (µg/m³) |
+| --- | --- | --- |
 | Good | 0–50 | 0.0–9.0 |
 | Moderate | 51–100 | 9.1–35.4 |
 | Unhealthy for Sensitive Groups | 101–150 | 35.5–55.4 |
@@ -37,46 +39,23 @@ PM2.5 concentrations are **24-hour averages in µg/m³**, not individual hourly 
 | Very Unhealthy | 201–300 | 125.5–225.4 |
 | Hazardous | 301–500 | 225.5–325.4 |
 
-These national EPA categories apply specifically in San Francisco. Using the same scale does not make measurements from different instruments _interchangeable_.
+These national categories also apply in **San Francisco**. _Using the same AQI scale does not make measurements from different instruments interchangeable._ The historical daily comparisons identify the breakpoint convention they use.
 
-Our observations cover 2021–2023. The breakpoint version used for historical AQI comparisons will be documented separately.
+**Authoritative AQI sources:** [Air Quality Index basics](https://www.airnow.gov/aqi/aqi-basics/), [Bay Area air-quality information](https://www.baaqmd.gov/About-Air-Quality/Air-Quality-Forecast), and [EPA AQI for particulate matter](https://www.epa.gov/system/files/documents/2024-02/pm-naaqs-air-quality-index-fact-sheet.pdf).
 
-#### Authoritative Sources
+### Data Sources and Study Scope
 
-[Air Quality Index (AQI) Basics](https://www.airnow.gov/aqi/aqi-basics/?)
+Our project uses **PurpleAirSF-1H** observations and sensor metadata, **Environmental Protection Agency (EPA)** AirData records, and **Bay Area Air Quality Management District (BAAQMD)** information for context. PurpleAirSF identifies 112 sensors, 13,633 hourly positions, and 19 measurement fields. The EPA selections include 2022 PM2.5 FRM/FEM mass (parameter 88101), non-FRM/FEM mass (88502), PMc mass (86101), PM2.5 speciation, county AQI, and hourly parameter 88101 records for 2021–2023. PMc and speciation describe different measurements and they are not interchangeable PM2.5 mass targets.
 
-[Bay Area District Clean Air for All](https://www.baaqmd.gov/About-Air-Quality/Air-Quality-Forecast)
+This repository includes San Francisco County subsets extracted from the original 2021, 2022, and 2023 EPA hourly 88101 CSVs. We've filtered on California state code `06` and San Francisco County code `075`, retaining all 24 original columns and all matching records without changing values or timestamps. The files `hourly_88101_2021_sf.zip`, `hourly_88101_2022_sf.zip`, and `hourly_88101_2023_sf.zip` are in `data/epa/` alongside five original daily EPA ZIPs. The nationwide hourly archives remain documented source files, and the San Francisco subsets provide the hourly observations packaged with our project. The extraction process is recorded in `EPA_SF_Hourly_Extraction.ipynb`.
 
-[Air Quality Index (AQI) for Particulate Matter](https://www.epa.gov/system/files/documents/2024-02/pm-naaqs-air-quality-index-fact-sheet.pdf)
+Our program cleans and aligns observations, uses concentration history available at forecast time, and preserves missingness. Trailing six-hour and 24-hour averages summarize trends alongside hourly readings. Supported sensor weather fields are humidity, temperature, and pressure; unsupported fields are documented rather than manufactured. The primary forecast horizons are one and six hours. A separate next-day mean study requires complete daily windows.
 
+The reference workflow compares compatible monitor, date, units, averaging period, and breakpoint convention. County AQI is contextual rather than a direct PM2.5-only target. PurpleAir timestamps and dependent results are labeled provisional, and the readings are uncorrected. See [data provenance](docs/data_package.md), [PurpleAir documentation](docs/purpleair_data.md), [EPA documentation](docs/epa_data.md), and [AQI/reference validation](docs/aqi_reference_validation.md).
 
- For our data and scoping process, our sources include: PurpleAirSF-1H (data.npy, sensor_loc.csv, IDs.json, and map.html), EPA AirData, and Bay Area Air Quality Management District (BAAQMD) monitoring records (2021-2023). PurpleAirSF identifies 112 sensors, 13,633 time steps, and 19 measurement fields, with array dimensions and timestamp metadata. Our EPA selections include 2022 PM2.5 FRM/FEM mass (88101), non-FRM/FEM mass (88502), PMc mass (86101), PM2.5 speciation, and county AQI, as well as hourly 88101 files for 2021-2023.  PMc focuses on course particulate matter rather than a PM2.5 subtype, and the speciation will further describe the particle composition. So these are separate supporting measurements instead if interchangeable targets, but they assess where compatible observations exist. We do not currently plan to use any synthetic datasets, we’ve documented sources, reuse permissions, and sampling limitations.  
- _For the EPA hourly component, the repository now includes San Francisco County subsets extracted from the original 2021, 2022, and 2023 hourly 88101 CSVs. Christina filtered these files using California state code `06` and San Francisco County code `075`, retaining all 24 original columns and all matching records without averaging or changing measurement values or timestamps. The resulting files; `hourly_88101_2021_sf.zip`, `hourly_88101_2022_sf.zip`, and `hourly_88101_2023_sf.zip` are stored in `data/epa/`, alongside the five **original** daily EPA ZIPs. The original nationwide hourly files remain the documented sources; the SF subsets provide the geographically relevant hourly observations packaged with the project. The extraction process is recorded in `EPA_SF_Hourly_Extraction.ipynb`._ 
+BAAQMD's [Public Data Center](https://www.baaqmd.gov/en/Public-Data-Center) supplies contextual monitoring information. The BAAQMD website is not a live control for the program. EPA and BAAQMD records from the same underlying monitor are not treated as independent observations.
 
-For processing and forecasting, we will clean invalid and duplicate records as well as standardize timestamps and units to sufficiently match sensors to the suitable reference stations. The trailing 6hr and 24hr concentration averages will summarize trends alongside unsmoothed hourly readings so spikes remain visible, and a rolling average baseline can be compared with random forest using the lagged target readings, distance weighted nearby sensor readings, aligned humidity, temperature, and wind speed (where available). The primary horizons are one and six hours ahead and next day mean predictions are extensions. So the features will use data and information available at the forecast time.  
-
-Lastly, for the validation as well as the program outputs we’ll use chronological training, validation, as well as test periods to account for future data leakage, and for preprocessing and model fitting we’ll solely use training data. We will compare forecast and observed PM2.5 using mean absolute error and root mean squared error (MAE/RMSE) and assess elevated event detection. The deterministic EPA piecewise linear function that is commonly used (interpolation helper) will convert valid daily PM2.5 concentration averages into a PM2.5 AQI sub index documented with completeness, truncation, rounding, and breakpoint version. The rolling windows are trend
-
-## Data and running the program
-
-Air quality data and loading utilities for Group 21.
-
-- [EPA 2022 datasets](docs/epa_data.md): the five original daily ZIP files are now supplied under `data/epa/`, replacing the previously documented `data/EPA2022/` location. These archives can be read directly without extracting or recompressing.
-- [EPA hourly San Francisco subsets](data/epa/data_manifest.md): `hourly_88101_2021_sf.zip`, `hourly_88101_2022_sf.zip`, and `hourly_88101_2023_sf.zip` are supplied under `data/epa/`. Each contains its corresponding `_sf.csv`, retaining all original columns and records matching San Francisco County.
-- [EPA source inventory](epa_inventory/epa_source_inventory.md): documents the eight original EPA sources and three derived SF hourly subsets.
-- [PurpleAir data](docs/purpleair_data.md): observations and sensor metadata under `data/PurpleAirSF-1H/`.
-- [Data format and loaders](docs/data_format.md).
-- [BAAQMD Public Data Center](https://www.baaqmd.gov/en/Public-Data-Center): provides local monitoring information for interpreting reference observations and checking compatible hourly to daily concentration comparisons. EPA and BAAQMD records from the same underlying monitor must not be counted as independent observations. **The website (BAAQMD) is a reference source, not a live control for the program** 
-
-Install dependencies with `python -m pip install -r requirements.txt`. The existing loader command is `python code/main.py`, intended to load PurpleAir and report the San Francisco County records in the five daily EPA ZIPs. Run `python -m pytest` to check the loaders.
-
-**Integration update:** The loader paths and supporting documentation need to reflect `data/epa/`. The three SF hourly archives also require loading/preprocessing integration. Their upload does not establish that the existing command already processes them.
-
-The original nationwide EPA hourly archive remains designated for local storage in `data/archive/epa_hourly/`, excluded from Git. The default program does not require that full nationwide archive. The three SF hourly subsets are separately included in `data/epa/` so their observations are available from the repository without requiring the nationwide files.
-
-## Models and evaluation
-
-Shengyong Zhang · December 2, 2026
+### Models and Evaluation
 
 We forecast hourly PM2.5 at PurpleAir sensor `147831`, one and six hours ahead.
 The target is the raw `pm2.5_atm` concentration in µg/m³. We apply no sensor
@@ -89,7 +68,7 @@ same period. Both horizons use the same 1,458 origins per evaluation period.
 We excluded the last six origins because their six-hour targets crossed the split boundary. Persistence uses the
 reading at the forecast origin.
 
-### Random forest with the shared features
+#### Random Forest with the Shared Features
 
 We trained a forest for each horizon on sensor `147831`. The 32 shared features
 include local PM2.5 lags, distance-weighted readings from up to five neighbors
@@ -97,7 +76,7 @@ within 5 km, and sensor humidity, temperature and pressure with availability
 flags. We fitted the median imputer on training data. Each forest used 100 trees,
 depth 16, at least 20 samples per leaf and a 25% bootstrap sample per tree.
 
-| Validation method | 1 h MAE | 1 h RMSE | 6 h MAE | 6 h RMSE |
+| Validation Method | 1 h MAE | 1 h RMSE | 6 h MAE | 6 h RMSE |
 |---|---:|---:|---:|---:|
 | Persistence | 1.0960 | 1.7213 | 3.0837 | 4.4450 |
 | Six-hour rolling average | 2.0111 | 2.9382 | 3.3198 | 4.6970 |
@@ -107,7 +86,7 @@ All errors are in µg/m³. Persistence had the lowest one-hour error. The forest
 had the lowest six-hour error. We evaluated this forest on validation only.
 [Shared feature and baseline interface](docs/forecasting_interface.md)
 
-### Models trained across sensors
+#### Models Trained Across Sensors
 
 The Week 3 study pooled training data from 112 sensors. It used local PM2.5
 lags, trailing 6- and 24-hour means and standard deviations, sensor weather,
@@ -147,37 +126,118 @@ versus 5.8721 / 9.4491 µg/m³ for the tree).
 unitless PM2.5 sub-index using the 2024 breakpoints. County AQI is shown
 separately for context. [Daily comparison](docs/aqi_reference_validation.md)
 
-### Run from the project root
+## Project Files & Module Structure
 
-Use Python 3.14. On macOS, create and activate the environment.
+_**Our repository-root `main.ipynb` is the connected main program.**_ It loads our packaged observations, imports supporting Python modules, and displays the feature, forecasting, baseline, AQI/reference, and visualization results. The [nbviewer rendering of the notebook](https://nbviewer.org/github/Syz-git0/CPE551project/blob/main/main.ipynb) provides another way to view its saved outputs and map, **please run the notebook in Jupyter or VS Code to interact with the map.**
 
-```bash
-python3.14 -m venv .venv
-source .venv/bin/activate
-```
+Our `code/airquality/` package organizes the dataset and particulate classes, data readers, preprocessing, AQI calculations and validation, spatial features, rolling baseline, forecasting, evaluation, and replay logic. We've created `code/aqi_validation_demo.py` which runs the AQI/reference demonstration file `code/forecast_demo.py` which runs the forecasting demonstration,  `code/main.py` prepares the data, and `code/run_study.py` provides packaged-data and notebook execution commands.
 
-On Windows PowerShell, use `py -3.14 -m venv .venv` and
-`.\.venv\Scripts\Activate.ps1`. Run the following commands in the active environment.
+We use folders `data/PurpleAirSF-1H/` and `data/epa/` to supply the packaged study observations. Our `tests/` folder contains unit and integration tests. We used the `docs/` folder to create files containing source inventories, data contracts, interfaces, reproduction steps, results, verification, and requirements mapping. Our `requirements.txt` file pins the default dependencies. Our output folders contain prepared records, comparison tables, scores, and figures after the program runs.
 
-```bash
-python -m pip install -r requirements.txt
-python code/run_study.py check-data
-python code/sync_epa.py
-python code/main.py --output outputs/prepared_data
-python code/run_study.py notebook
-python -m pytest -q -rs
-```
+## Project Dependencies, Environments, and Libraries
 
-This run used the packaged PurpleAir NPZ and all eight EPA ZIPs, including the three San Francisco hourly subsets. The loader writes
-cleaned hourly and daily tables to `outputs/prepared_data/`. The notebook
-writes the shared-feature comparison to `outputs/feature_baseline_notebook/`
-and the pooled validation scores and figures to `outputs/week3_compact_validation/`.
-On the first run it fits the validation models. The last cell reads the saved
-hourly and next-day test results. [Independent run and environment](docs/reproduction.md#packaged-data-check)
+Use Python 3.14 and the root `requirements.txt`. The default dependencies for this project include NumPy, pandas, scikit-learn, matplotlib, Folium, pytest, ipykernel, nbclient, and nbformat. We used NumPy and pandas to process and align observations, scikit-learn to fit models, matplotlib to displays figures, Folium to build the interactive sensor map; pytest to runs the tests, and nbclient to executes the notebook through the command line workflow.
 
-### December 11 verification and handoff
+The project Jupyter kernel is **Python (CPE551 Group 21)**. After activating the project environment and installing the requirements, please register it with:
 
-The restored combined notebook and default dependencies passed a clean Mac
-run. Fixed-setting hourly and next-day results were reproduced. Test outcomes,
-contributions, demo order and remaining handoff items are in
-[final verification](docs/final_verification.md).
+`python -m ipykernel install --user --name cpe551-group21 --display-name "Python (CPE551 Group 21)"`
+
+## Environment Instructions for Running This Project (Mac and Windows) 
+
+__**These details include both Mac and Windows environments, please see more detailed instruction and installation steps below**_
+
+**Mac** users create the environment with `python3.14 -m venv .venv` and activate it with `source .venv/bin/activate`. 
+
+**Windows** users create the environment in PowerShell with `py -3.14 -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1`. Each person uses **only the commands for their own operating system**. After activation, please install the same requirements with `python -m pip install -r requirements.txt`.
+
+## How Our Project Meets Parts 1, 2, & The Grading Rubric
+
+Our detailed implementation-based mapping is in [docs/requirement_mapping.md](docs/requirement_mapping.md). These tables identify the corresponding modules and functional tests.
+
+### Part 1: 10 Components
+
+| Requirement | Implementation and Evidence |
+| --- | --- |
+| 1. Meaningful related classes and instances | For meaningful related classes and instances, our `AirQualityDataset` stores observations and metadata, and `AQIValidator` contains a dataset instance and reference data through composition. The particulate base and specialized measurement classes demonstrate inheritance. Our program instantiates and uses these classes. Please see the following files we've created:`tests/test_dataset.py`, `tests/test_aqi_validation.py`, and `tests/test_particulates.py`. |
+| 2. Meaningful functions | We've created the following for meaningful functions: `calculate_window_average` and `convert_pm25_to_aqi` which we used toimplement concentration averaging and AQI conversion. Additionally, our program uses functions `build_feature_tables` and the rolling-baseline prediction function to implement additional central operations. |
+| 3. Advanced libraries | Our advanced libraries include: NumPy to load and processes measurement arrays, pandas to align observation tables, scikit-learn to fit forecasting models, matplotlib to produce result figures, and Folium to build the interactive map of the target, the EPA reference monitor, and the eligible nearby sensors. The libraries we've used provide core functionality in main.ipynb and its supporting modules. |
+| 4. Exceptions and pytest | For exceptions and pytests we used the following: type and value checks to handle nonnumeric or invalid concentrations, incomplete windows, incompatible measurements, and other invalid inputs. Our program also uses functional evidence which includes `tests/test_aqi_precision.py`, `tests/test_reference_agreement.py`, `tests/test_particulates.py`, and `tests/test_baseline_windows.py`. |
+| 5. Data I/O | Our program reads packaged PurpleAir and EPA files and exports prepared observations, identified comparisons, predictions, error summaries, and plots. This is evident in`tests/test_data_io.py`, `tests/test_epa_daily.py`, and `tests/test_epa_hourly.py`. |
+| 6. Loops and conditionals | We used loops & conditionals such as feature construction loops through requested lags and neighbors, and checks eligibility and available readings. The baseline construction processes origins and horizons and checks our window completeness. This is evident in `tests/test_spatial_lag_features.py`, `tests/test_feature_causality.py`, and `tests/test_baseline_windows.py`. |
+| 7. Mutable and immutable types | Our feature construction uses mutable neighbor lists and metadata dictionaries. We used sensor and feature names which are immutable strings, concentrations and distances are numbers, and our configured horizons and lags are tuples. |
+| 8. Special methods | For special methods,`AirQualityDataset` implements `__str__()` and compatible dataset addition with `__add__()`. See `tests/test_dataset.py` and `tests/test_dataset_addition.py`. |
+| 9. Documentation and comments | We've created extensive documentation, including supporting modules that contain headers, class and function docstrings, and meaningful comments explaining validation, missingness, alignment, and forecast-time decisions. Our corresponding contracts and limitations are expanded in `docs/`. |
+| 10. `__name__` | Our programs' applicable standalone scripts use `if __name__ == "__main__":` so that the workflows can run directly while supporting functions remain importable by `main.ipynb`. |
+
+### Part 2: Five selected components
+
+| Component | Implementation and Evidence |
+| --- | --- |
+| 2. Built-in module | We use JSON which handles structured metadata, queue functionality supports chronological replay, and timing functionality measures execution. |
+| 3. Generator | Our generator includes historical replay advances through timestamped observations as evident in `tests/test_replay.py`. |
+| 4. Special function | We used the special function `map()`, which converts eligible daily PM2.5 averages to AQI sub-index values consumed by the AQI validation workflow. This is shown in`code/aqi_validation_demo.py` and our AQI/reference tests. |
+| 8. Decorator | Our decorator includes forecast timing/status instrumentation records duration and success or failure while preserving errors. |
+| 10. Linear data structure | Our linear data structure includes bounded observation queue that holds recent readings during historical replay. Please see `tests/test_replay.py`. |
+
+### Grading Rubric Evidence
+
+**Correctness and Requirements:** To ensure our project aligns with the correctness & requirements regulations as stated by Dr. Min Song, our connected notebook uses packaged observations, our tests exercise valid inputs and edge cases which include invalid concentrations, incomplete daily or rolling windows, AQI boundaries, neighbor availability, geographic weighting, forecast-horizon pairing, and prevention of future observations entering features. **Our tables above map all ten Part 1 components and five Part 2 components to implementation evidence.**
+
+**Code Quality and Style:**  **Our main program** `main.ipynb` imports organized supporting `.py` modules. Our project separates loading, measurement classes, features, baselines, forecasting, AQI, and evaluation. We've included descriptive names, docstrings, headers, and comments that explain important data and time-alignment decisions.
+
+**Documentation and Presentation:** This README.md supplies our project title, project description, structure, dependencies, setup and execution instructions, requirement evidence, member information, and video section. Our `docs/` folder provides more detailed provenance, interfaces, results, and limitations. Our Project Video section below contains the accessible Unlisted link for the pitch, filming, editing, and live demonstration completed by Christina Bennett.
+
+## Step-by-Step Instructions To Run The Program on Mac or Windows
+
+Start in the **repository root**, the folder containing `main.ipynb` and `requirements.txt`. The repository includes the PurpleAir data and EPA archives used by the default workflow. The original nationwide hourly EPA archives are separately documented; the packaged San Francisco subsets are used for the repository run.
+
+### Mac: Terminal
+
+1. Download or clone the repository and open Terminal in the extracted `CPE551project` folder.
+2. Create the environment: `python3.14 -m venv .venv`.
+3. Activate it: `source .venv/bin/activate`.
+4. Install the dependencies: `python -m pip install -r requirements.txt`.
+5. Register the kernel: `python -m ipykernel install --user --name cpe551-group21 --display-name "Python (CPE551 Group 21)"`.
+6. Check the packaged data: `python code/run_study.py check-data`.
+7. Prepare aligned tables: `python code/main.py --output outputs/prepared_data`.
+8. Execute the connected notebook: `python code/run_study.py notebook`.
+9. Run the test suite: `python -m pytest -q -rs`.
+10. To explore interactively, open the root `main.ipynb` in Jupyter or VS Code, select **Python (CPE551 Group 21)**, and run its cells in order.
+
+### Windows: PowerShell
+
+1. Download or clone the repository and open PowerShell in the extracted `CPE551project` folder.
+2. Create the environment: `py -3.14 -m venv .venv`.
+3. Activate it: `.\.venv\Scripts\Activate.ps1`.
+4. Install the dependencies: `python -m pip install -r requirements.txt`.
+5. Register the kernel: `python -m ipykernel install --user --name cpe551-group21 --display-name "Python (CPE551 Group 21)"`.
+6. Check the packaged data: `python code/run_study.py check-data`.
+7. Prepare aligned tables: `python code/main.py --output outputs/prepared_data`.
+8. Execute the connected notebook: `python code/run_study.py notebook`.
+9. Run the test suite: `python -m pytest -q -rs`.
+10. To explore interactively, open the root `main.ipynb` in Jupyter or VS Code, select **Python (CPE551 Group 21)**, and run its cells in order.
+
+The Windows installation section above documents the commands a Windows user should run, both Christina Bennett & Shengyong Zhang use Mac systems.
+
+### Outputs and Verified Mac run
+
+Our loader writes cleaned hourly and daily tables to `outputs/prepared_data/`. Our notebook writes the shared-feature comparison to `outputs/feature_baseline_notebook/` and pooled validation scores and figures to `outputs/week3_compact_validation/`. Our AQI/reference workflow exports daily comparison records and agreement summaries. Please seee the output messages from each command for exact locations and [reproduction instructions](docs/reproduction.md#packaged-data-check).
+
+Our restored combined notebook and default dependencies passed a clean Mac run. Fixed-setting hourly and next-day results were reproduced. We have listed test outcomes, contributions, demo order and remaining handoff items  in [final verification](docs/final_verification.md).
+
+## Group Member Names, Emails, and Stevens ID's
+
+| Member | Email | Stevens ID |
+| --- | --- | --- |
+| Christina Bennett | cbennett1@stevens.edu |20052422|
+| Shengyong Zhang | szhang107@stevens.edu |20052422|
+
+## Main Contributions of Each Group Member
+
+**Christina Bennett** developed the project framing and contributed to the proposal and data scoping. She implemented concentration averaging, AQI conversion and validation, daily EPA reference comparisons, identifiable comparison exports, and AQI edge-case tests. She also completed the particulate measurement classes and tests, lagged and distance-weighted sensor features, weather-coverage handling, the rolling baseline, the geographic sensor map, and the shared-feature random-forest comparison in the connected notebook. She contributed documentation, requirement mapping, and verification. Christina is responsible for planning, recording, narrating, editing, uploading, and presenting the complete project Youtube video.
+
+**Shengyong Zhang** developed the packaged data-loading and alignment workflows and connected them to forecasting inputs. He implemented forecasting interfaces and model workflows, persistence, chronological evaluation, historical replay, timing, event analysis, next-day mean prediction, exports, figures, and independent verification. His model settings, evaluation results, and interpretation appear in the “Models and evaluation” section above. The commit history and [final verification](docs/final_verification.md) provide further dated evidence.
+
+## Project Video — YouTube Unlisted Link
+
+**Unlisted YouTube URL:** [ Christina Bennett will Insert the final accessible video link after upload]
