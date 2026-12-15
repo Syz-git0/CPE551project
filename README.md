@@ -2,9 +2,9 @@
 
 **Group 21 CPE-551-WS1**
 
-**Christina Bennett**| cbennett1@stevens.edu | ID: 20044294 |
+**Christina Bennett**| cbennett1@stevens.edu | ID: 20052422 |
 
-**Shengyong Zhang**| szhang107@stevens.edu | ID: 20052422 | 
+**Shengyong Zhang**| szhang107@stevens.edu | ID: 20044294 |
 
 
 
@@ -230,7 +230,7 @@ Our restored combined notebook and default dependencies passed a clean Mac run. 
 | Member | Email | Stevens ID |
 | --- | --- | --- |
 | Christina Bennett | cbennett1@stevens.edu |20052422|
-| Shengyong Zhang | szhang107@stevens.edu |20052422|
+| Shengyong Zhang | szhang107@stevens.edu |20044294|
 
 ## Main Contributions of Each Group Member
 

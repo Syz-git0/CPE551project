@@ -6,10 +6,17 @@ Shengyong Zhang · 12-11-2026 | Christina Bennett · 12-14-2026
 
 
 
-Shengyong completed the data loading, alignment, dataset addition, queue replay and
-exports. I also completed forecasting, evaluation, timing, event,
-next-day and plotting work. The forest connects to Christina's shared features
-and rolling baseline. Christina handles the AQI/reference and video work.
+Shengyong built the PurpleAir and EPA loading, alignment, and export workflows.
+He added support for combining compatible datasets and implemented historical
+replay with a bounded queue. All 96 replay predictions matched the batch
+predictions at the 1-hour and 6-hour horizons.
+
+He compared Ridge, random forest, and histogram gradient boosting against
+persistence, recorded prediction errors and model runtimes, and evaluated
+high-PM2.5 events and next-day forecasts. He also trained a separate forest
+using Christina's shared features and compared it with her rolling-average
+baseline. The [saved scores and plots](week3_results.md) and
+[reproduction steps](reproduction.md) document this work.
 
 Shengyong Zhang Main commits: `6af6e46`, `426d61f`, `9295fdb`, `b445910`, `03c8080`, `a2c1642`.
 Christina Bennett Main commits: (will be added after reviewing commit history before filming)

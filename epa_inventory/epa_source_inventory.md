@@ -1,5 +1,5 @@
 
-**Christina Bennett| cbennett1@stevens.edu | ID: 20044294 | Group 21 |** 
+**Christina Bennett| cbennett1@stevens.edu | ID: 20052422 | Group 21 |**
 
 This is the Environmental Protection Agency (EPA) source inventory for the Air Quality Index and Pollution Particulate (PM2.5) program. This file documents the eight original EPA source datasets and the three San Francisco County hourly subsets extracted from the original 2021, 2022, and 2023 hourly files. Our sources, data, and details contained here **_also include for correlative reference:_** Bay Area Air Quality Management District, PurpleAir-SF, California Air Resources Board (CARB), Site Information for San Francisco-Arkansas Street. 
 
