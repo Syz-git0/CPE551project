@@ -1,11 +1,13 @@
 # Final checks and handoff
 
-Shengyong Zhang · December 11, 2026
+Shengyong Zhang · 12-11-2026 | Christina Bennett · 12-14-2026
 
-Email: szhang107@stevens.edu. Stevens ID: to be supplied.
+**Email:** szhang107@stevens.edu - Stevens ID: 20044294 | **Email:** cbennett1@stevens.edu - Stevens ID: 20052422
 
-I completed the data loading, alignment, dataset addition, queue replay and
-exports. I also took over Rethick's forecasting, evaluation, timing, event,
+
+
+Shengyong completed the data loading, alignment, dataset addition, queue replay and
+exports. I also completed forecasting, evaluation, timing, event,
 next-day and plotting work. The forest connects to Christina's shared features
 and rolling baseline. Christina handles the AQI/reference and video work.
 
@@ -28,16 +30,31 @@ uncorrected.
 
 ## Demo order
 
-Christina records the explanation and demo. I can provide the screen recording.
+Christina records the explanation and demo, Christina will also provide the screen recording and live deonstrations.
 
 1. Load data and show the daily comparison.
 2. Show shared features, baselines and forest validation scores.
 3. Show pooled models, queue/batch matches and event results.
 4. Show hourly and next-day test scores, including the baseline comparison.
 
+Christina Bennett — implementation and verification
+Christina completed her AQI/reference responsibilities and took over Paul’s particulate, feature, baseline, and sensor-map responsibilities. The work below covers Weeks 1–3 completed so far; Weeks 4–6 are not claimed here.
+
+Week 1: Documented the EPA/reference inventory, required comparison fields, AQI breakpoint and averaging conventions, and the AQIValidator data contract; implemented code/airquality/aqi.py and its tests; inspected the loader’s reference metadata. Implemented the particulate class hierarchy and measurement validation in code/airquality/particulates.py, with tests/test_particulates.py, and documented geographic coverage and the planned feature/baseline interface.
+
+Week 2: Implemented code/airquality/aqi_validator.py and the real-data validation pipeline in code/aqi_validation_demo.py, including identifiable daily comparisons and AQI conversion of eligible averages. Added AQI tests, notebook results, and reference documentation. Connected the particulate types to the pipeline; implemented causal target-lag, distance-weighted neighbor, and weather-availability features in code/airquality/features.py, and the complete-window rolling baseline in code/airquality/baseline.py. Added feature, timing, spatial, and baseline tests and connected these components to main.ipynb.
+
+Week 3 to date: Exported identifiable 2022 daily reference comparison records and agreement summaries, addressed missing and invalid values and AQI boundaries, and verified the AQI/reference notebook sections. Compared the random forest and rolling baseline on identical validation cases for both forecast horizons, added four scatter plots, and created the interactive sensor map of the PurpleAir target, EPA reference, and eligible neighbors. Documented reproduction and implementation evidence in docs/forecasting.md.
+
+Verification performed by Christina: tests/test_aqi_precision.py and tests/test_reference_agreement.py passed together (26 passed). tests/test_particulates.py, tests/test_spatial_lag_features.py, tests/test_feature_causality.py, and tests/test_baseline_windows.py passed together (60 passed). The current connected main.ipynb completed Run All Cells without a traceback, including the comparison and interactive map. The 2022 daily reference analysis reported 350 paired days; its timestamps remain labeled provisional. The matched forest/baseline validation comparison used 1,458 paired rows per horizon with zero exclusions.
+
+Commit evidence: Christina’s c511a7f committed the 43 particulate tests. 
+
 ## Remaining items
 
-I still need to provide my Stevens ID and confirm the contribution handoff.
+Shengyong still needs to confirm the contribution handoff.
+Christina still needs to film and edit the Youtube video, as well as create and display the live demonstration. 
+Christin must add the other actual GitHub commit hashes for the AQI, reference, feature/baseline, notebook, documentation, and map work from the repository’s commit history.
 Video review and the Unlisted link are pending. The repository was private on
 December 11; data permissions and final public access still need confirmation.
 I will check the final version before submitting the repository URL to Canvas.
