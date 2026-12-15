@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_8e6880d63272463dcfc2028f291cfd44 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_8e6880d63272463dcfc2028f291cfd44" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_8e6880d63272463dcfc2028f291cfd44 = L.map(
+                "map_8e6880d63272463dcfc2028f291cfd44",
+                {
+                    center: [37.763466, -122.403404],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 13,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+            L.control.scale().addTo(map_8e6880d63272463dcfc2028f291cfd44);
+
+            
+
+        
+    
+            var tile_layer_95d9b68d062788ec211965c655fa11d9 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_95d9b68d062788ec211965c655fa11d9.addTo(map_8e6880d63272463dcfc2028f291cfd44);
+        
+    
+            var circle_marker_b8333e44b7b632866a8ea2d453815117 = L.circleMarker(
+                [37.763466, -122.403404],
+                {"bubblingMouseEvents": true, "color": "#123B78", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#123B78", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 3}
+            ).addTo(map_8e6880d63272463dcfc2028f291cfd44);
+        
+    
+        var popup_fc6751ef22381e5868c089e96ba9a284 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_51543c2c2baa810c42415aa4b6dda6ff = $(`<div id="html_51543c2c2baa810c42415aa4b6dda6ff" style="width: 100.0%; height: 100.0%;">Target PurpleAir sensor 147831</div>`)[0];
+                popup_fc6751ef22381e5868c089e96ba9a284.setContent(html_51543c2c2baa810c42415aa4b6dda6ff);
+            
+        
+
+        circle_marker_b8333e44b7b632866a8ea2d453815117.bindPopup(popup_fc6751ef22381e5868c089e96ba9a284)
+        ;
+
+        
+    
+    
+            circle_marker_b8333e44b7b632866a8ea2d453815117.bindTooltip(
+                `<div>
+                     PurpleAir target
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_a5ca6eb8ef908e0b6c6add2e6cf227ad = L.circleMarker(
+                [37.765946, -122.399044],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#111111", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 3}
+            ).addTo(map_8e6880d63272463dcfc2028f291cfd44);
+        
+    
+        var popup_c7746a55d8c3e4475bc01271de79e23b = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_bc57d14b3b1daba8113c7129326432f6 = $(`<div id="html_bc57d14b3b1daba8113c7129326432f6" style="width: 100.0%; height: 100.0%;">EPA PM2.5 reference 06-075-0005, POC 3</div>`)[0];
+                popup_c7746a55d8c3e4475bc01271de79e23b.setContent(html_bc57d14b3b1daba8113c7129326432f6);
+            
+        
+
+        circle_marker_a5ca6eb8ef908e0b6c6add2e6cf227ad.bindPopup(popup_c7746a55d8c3e4475bc01271de79e23b)
+        ;
+
+        
+    
+    
+            circle_marker_a5ca6eb8ef908e0b6c6add2e6cf227ad.bindTooltip(
+                `<div>
+                     EPA reference
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_fc0cd9901e1f9bb86551924687a3a9c8 = L.circleMarker(
+                [37.760487, -122.40985],
+                {"bubblingMouseEvents": true, "color": "#4682B4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#4682B4", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_8e6880d63272463dcfc2028f291cfd44);
+        
+    
+        var popup_4474fae4abc0975b0429ccb733e8100e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_f530905964f86523d68f43f480f869e4 = $(`<div id="html_f530905964f86523d68f43f480f869e4" style="width: 100.0%; height: 100.0%;">Eligible PurpleAir neighbor 116471<br>Distance from target: 0.656 km</div>`)[0];
+                popup_4474fae4abc0975b0429ccb733e8100e.setContent(html_f530905964f86523d68f43f480f869e4);
+            
+        
+
+        circle_marker_fc0cd9901e1f9bb86551924687a3a9c8.bindPopup(popup_4474fae4abc0975b0429ccb733e8100e)
+        ;
+
+        
+    
+    
+            circle_marker_fc0cd9901e1f9bb86551924687a3a9c8.bindTooltip(
+                `<div>
+                     Neighbor 116471
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_63b0d750034edfc86081e152622373e1 = L.circleMarker(
+                [37.761612, -122.41093],
+                {"bubblingMouseEvents": true, "color": "#4682B4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#4682B4", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_8e6880d63272463dcfc2028f291cfd44);
+        
+    
+        var popup_07cebb6fd12fe95690bd815eb74116f7 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_680a0ad3b9830733072d661ef9efb918 = $(`<div id="html_680a0ad3b9830733072d661ef9efb918" style="width: 100.0%; height: 100.0%;">Eligible PurpleAir neighbor 127309<br>Distance from target: 0.693 km</div>`)[0];
+                popup_07cebb6fd12fe95690bd815eb74116f7.setContent(html_680a0ad3b9830733072d661ef9efb918);
+            
+        
+
+        circle_marker_63b0d750034edfc86081e152622373e1.bindPopup(popup_07cebb6fd12fe95690bd815eb74116f7)
+        ;
+
+        
+    
+    
+            circle_marker_63b0d750034edfc86081e152622373e1.bindTooltip(
+                `<div>
+                     Neighbor 127309
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_915d0d3edd2c525d0820ab2f8f5fedc2 = L.circleMarker(
+                [37.75573, -122.402794],
+                {"bubblingMouseEvents": true, "color": "#4682B4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#4682B4", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_8e6880d63272463dcfc2028f291cfd44);
+        
+    
+        var popup_19ae2ffa996dda8aa7b64077c9172d3d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_43ece6e542ccdd965c908b534bfc60a5 = $(`<div id="html_43ece6e542ccdd965c908b534bfc60a5" style="width: 100.0%; height: 100.0%;">Eligible PurpleAir neighbor 37351<br>Distance from target: 0.862 km</div>`)[0];
+                popup_19ae2ffa996dda8aa7b64077c9172d3d.setContent(html_43ece6e542ccdd965c908b534bfc60a5);
+            
+        
+
+        circle_marker_915d0d3edd2c525d0820ab2f8f5fedc2.bindPopup(popup_19ae2ffa996dda8aa7b64077c9172d3d)
+        ;
+
+        
+    
+    
+            circle_marker_915d0d3edd2c525d0820ab2f8f5fedc2.bindTooltip(
+                `<div>
+                     Neighbor 37351
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_22e4cb758f91560d0afa47fb4f7bccdb = L.circleMarker(
+                [37.76288, -122.414894],
+                {"bubblingMouseEvents": true, "color": "#4682B4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#4682B4", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_8e6880d63272463dcfc2028f291cfd44);
+        
+    
+        var popup_2d102c58ac3dd5e07473275439c1be93 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_c4717ebd53fde37e3fa62be3829737d3 = $(`<div id="html_c4717ebd53fde37e3fa62be3829737d3" style="width: 100.0%; height: 100.0%;">Eligible PurpleAir neighbor 88567<br>Distance from target: 1.012 km</div>`)[0];
+                popup_2d102c58ac3dd5e07473275439c1be93.setContent(html_c4717ebd53fde37e3fa62be3829737d3);
+            
+        
+
+        circle_marker_22e4cb758f91560d0afa47fb4f7bccdb.bindPopup(popup_2d102c58ac3dd5e07473275439c1be93)
+        ;
+
+        
+    
+    
+            circle_marker_22e4cb758f91560d0afa47fb4f7bccdb.bindTooltip(
+                `<div>
+                     Neighbor 88567
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_61569468fb94d64f4ab215faaad0afb5 = L.circleMarker(
+                [37.77049, -122.41459],
+                {"bubblingMouseEvents": true, "color": "#4682B4", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#4682B4", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_8e6880d63272463dcfc2028f291cfd44);
+        
+    
+        var popup_5810fb004ff3271d4277c9eb3851d189 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_b5fbc72061d32788452a8a1444017c9d = $(`<div id="html_b5fbc72061d32788452a8a1444017c9d" style="width: 100.0%; height: 100.0%;">Eligible PurpleAir neighbor 69767<br>Distance from target: 1.256 km</div>`)[0];
+                popup_5810fb004ff3271d4277c9eb3851d189.setContent(html_b5fbc72061d32788452a8a1444017c9d);
+            
+        
+
+        circle_marker_61569468fb94d64f4ab215faaad0afb5.bindPopup(popup_5810fb004ff3271d4277c9eb3851d189)
+        ;
+
+        
+    
+    
+            circle_marker_61569468fb94d64f4ab215faaad0afb5.bindTooltip(
+                `<div>
+                     Neighbor 69767
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_a0daa2766e22af68406d562bf7643f8b = L.circle(
+                [37.763466, -122.403404],
+                {"bubblingMouseEvents": true, "color": "#4682B4", "dashArray": "5,5", "dashOffset": null, "fill": false, "fillColor": "#4682B4", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5000, "stroke": true, "weight": 1}
+            ).addTo(map_8e6880d63272463dcfc2028f291cfd44);
+        
+    
+            circle_a0daa2766e22af68406d562bf7643f8b.bindTooltip(
+                `<div>
+                     Configured 5 km neighbor radius
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            map_8e6880d63272463dcfc2028f291cfd44.fitBounds(
+                [[37.763466, -122.403404], [37.765946, -122.399044], [37.760487, -122.40985], [37.761612, -122.41093], [37.75573, -122.402794], [37.76288, -122.414894], [37.77049, -122.41459]],
+                {}
+            );
+        
+</script>
+</html>
