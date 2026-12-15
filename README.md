@@ -185,7 +185,7 @@ Our detailed implementation-based mapping is in [docs/requirement_mapping.md](do
 
 **Code Quality and Style:**  **Our main program** `main.ipynb` imports organized supporting `.py` modules. Our project separates loading, measurement classes, features, baselines, forecasting, AQI, and evaluation. We've included descriptive names, docstrings, headers, and comments that explain important data and time-alignment decisions.
 
-**Documentation and Presentation:** This README.md supplies our project title, project description, structure, dependencies, setup and execution instructions, requirement evidence, member information, and video section. Our `docs/` folder provides more detailed provenance, interfaces, results, and limitations. Our Project Video section below contains the accessible Unlisted link for the pitch, filming, editing, and live demonstration completed by Christina Bennett.
+**Documentation and Presentation:** This README.md supplies our project title, project description, structure, dependencies, setup and execution instructions, requirement evidence, member information, and video section. Our `docs/` folder provides more detailed provenance, interfaces, results, and limitations. Our Project Video section below contains the accessible Unlisted link for the pitch, filming, editing, and live demonstration.
 
 ## Step-by-Step Instructions To Run The Program on Mac or Windows
 
@@ -219,7 +219,7 @@ Start in the **repository root**, the folder containing `main.ipynb` and `requir
 
 The Windows installation section above documents the commands a Windows user should run, both Christina Bennett & Shengyong Zhang use Mac systems.
 
-### Outputs and Verified Mac run
+### Outputs and Verified Mac & Windows run. 
 
 Our loader writes cleaned hourly and daily tables to `outputs/prepared_data/`. Our notebook writes the shared-feature comparison to `outputs/feature_baseline_notebook/` and pooled validation scores and figures to `outputs/week3_compact_validation/`. Our AQI/reference workflow exports daily comparison records and agreement summaries. Please seee the output messages from each command for exact locations and [reproduction instructions](docs/reproduction.md#packaged-data-check).
 
