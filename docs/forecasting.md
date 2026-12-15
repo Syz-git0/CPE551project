@@ -75,3 +75,10 @@ Interactive map created by Christina Bennett. The notebook generates the map wit
 
 
 To reproduce the interactive sensor map, install the root requirements.txt and run main.ipynb from the repository root through the sensor-map cell. That cell reads the packaged PurpleAir sensor coordinates, the selected EPA daily reference coordinates, and the neighbors selected by build_feature_tables. It writes code/airquality/sensor_map.html. Open that HTML file in a web browser ( an internet connection is needed for the OpenStreetMap tiles). **Dark blue** marks PurpleAir target 147831, **black** marks EPA site 06-075-0005 POC 3, and **steel blue** marks eligible nearby PurpleAir sensors. Click markers for identities and neighbor distances. The outlined circle shows the configured _5 km radius_.
+
+## Particulate, feature, and baseline evidence
+
+
+The particulate inheritance and subclass behavior are implemented in code/airquality/particulates.py and checked by tests/test_particulates.py. Geographic eligibility and inverse-distance weighting are implemented in code/airquality/features.py and checked by tests/test_spatial_lag_features.py. Forecast-origin pairing and prevention of future-data leakage are checked by tests/test_feature_causality.py. Complete rolling windows and unavailable predictions for missing hours or insufficient history are checked by tests/test_baseline_windows.py. All 60 tests in these four files passed.
+
+Two functional loops are for lag in lag_hours in features.py’s build_feature_tables, which constructs features at each requested lag, and for lag in range(window_hours - 1, -1, -1) in baseline.py’s predict_rolling_average, which examines the hours in each baseline window. Two functional conditions are if min_neighbors > max_neighbors in build_feature_tables, which rejects an impossible neighbor requirement, and if complete[position] in predict_rolling_average, which permits a prediction only for a complete valid window.
