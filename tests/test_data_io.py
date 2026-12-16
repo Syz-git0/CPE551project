@@ -5,8 +5,9 @@ import json
 
 import numpy as np
 import pandas as pd
+import pytest
 
-from airquality.data_io import export_prepared_tables
+from airquality.data_io import export_prepared_tables, source_inventory, verify_sources
 
 
 def test_prepared_exports_preserve_missing_values_and_metadata(tmp_path):
@@ -31,3 +32,23 @@ def test_prepared_exports_preserve_missing_values_and_metadata(tmp_path):
         assert metadata["rows"] == rows
         assert metadata["attributes"] == hourly.attrs
         assert metadata["sha256"] == hashlib.sha256((output / f"{name}.csv").read_bytes()).hexdigest()
+
+
+def test_verify_sources_uses_portable_paths_and_ignores_manifest_order(tmp_path):
+    """Verify POSIX paths and byte checksums regardless of manifest order."""
+    paths = ["PurpleAirSF-1H/data.npz", "PurpleAirSF-1H/IDs.json", "PurpleAirSF-1H/sensor_loc.csv"]
+    paths += [f"epa/{name}.zip" for name in ("AQI", "hourly", "PM2.5", "PMc", "a", "b", "c", "d")]
+    for name in paths:
+        path = tmp_path / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(name.encode())
+
+    inventory = source_inventory(tmp_path)
+    assert [entry["path"] for entry in inventory["files"]] == paths[:3] + sorted(paths[3:])
+    inventory["files"].reverse()
+    (tmp_path / "source_manifest.json").write_text(json.dumps({"inventory": inventory}))
+    verify_sources(tmp_path)
+
+    (tmp_path / "epa/AQI.zip").write_bytes(b"epa/aqi.zip")
+    with pytest.raises(ValueError, match="Packaged data differs"):
+        verify_sources(tmp_path)

@@ -34,12 +34,11 @@ def source_inventory(data_folder: Path) -> dict:
     folder = Path(data_folder)
     purpleair = folder / "PurpleAirSF-1H"
     files = [purpleair / name for name in ("data.npz", "IDs.json", "sensor_loc.csv")]
-    # The inventory's lowercase spelling is portable across case-sensitive hosts.
-    files += sorted((folder / "epa").glob("*.zip"))
+    files += sorted((folder / "epa").glob("*.zip"), key=lambda path: path.name)
     if len(files) != 11:
         raise FileNotFoundError("Expected three PurpleAir inputs and eight packaged EPA ZIPs")
     return {"algorithm": "sha256", "files": [
-        {"path": str(path.relative_to(folder)), "bytes": path.stat().st_size,
+        {"path": path.relative_to(folder).as_posix(), "bytes": path.stat().st_size,
          "sha256": file_digest(path)} for path in files
     ]}
 
@@ -55,8 +54,11 @@ def export_prepared_tables(hourly, daily, comparison, output_folder: Path) -> di
 
 def verify_sources(folder: Path):
     """Reject missing, added or changed packaged inputs."""
-    expected = json.loads((folder / "source_manifest.json").read_text())
+    expected = json.loads((folder / "source_manifest.json").read_text())["inventory"]
     actual = source_inventory(folder)
-    if expected["inventory"] != actual:
+    expected_files = [{**entry, "path": entry["path"].replace("\\", "/")} for entry in expected["files"]]
+    if (expected["algorithm"] != actual["algorithm"]
+            or sorted(expected_files, key=lambda entry: entry["path"])
+            != sorted(actual["files"], key=lambda entry: entry["path"])):
         raise ValueError("Packaged data differs from data/source_manifest.json")
     print(f"Verified {len(actual['files'])} packaged real-data files (SHA-256)")

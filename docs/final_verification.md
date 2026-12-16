@@ -6,15 +6,25 @@ Shengyong Zhang · 12-11-2026 | Christina Bennett · 12-14-2026
 
 
 
-Shengyong completed the data loading, alignment, dataset addition, queue replay and
-exports. I also completed forecasting, evaluation, timing, event,
-next-day and plotting work. The forest connects to Christina's shared features
-and rolling baseline. Christina handles the AQI/reference and video work.
+Shengyong built the PurpleAir and EPA loading, alignment, and export workflows.
+He added support for combining compatible datasets and implemented historical
+replay with a bounded queue. All 96 replay predictions matched the batch
+predictions at the 1-hour and 6-hour horizons.
+
+He compared Ridge, random forest, and histogram gradient boosting against
+persistence, recorded prediction errors and model runtimes, and evaluated
+high-PM2.5 events and next-day forecasts. He also trained a separate forest
+using Christina's shared features and compared it with her rolling-average
+baseline. The [saved scores and plots](week3_results.md) and
+[reproduction steps](reproduction.md) document this work.
 
 Shengyong Zhang Main commits: `6af6e46`, `426d61f`, `9295fdb`, `b445910`, `03c8080`, `a2c1642`.
-Christina Bennett Main commits: (will be added after reviewing commit history before filming)
+Christina Bennett Main commits include `946f10b` (AQI precision), `8613dd0`
+(reference agreement), `c511a7f` (particulate tests), `9a58017` (spatial lags),
+`b093515` (rolling baseline), `e798317` and `28f36e7` (notebook comparisons),
+`40d126a` (documentation), and `7fac0fb` (sensor map rendering).
 
-## Verification
+## December 11 verification
 
 I checked `f67ff9c` with the restored notebook sections and AQI test correction
 in a new Python 3.14.7 environment using the packaged data and default dependencies.
@@ -28,6 +38,22 @@ The settings were unchanged. Details are in
 [verification.json](results/week3/verification.json), under `final_verification`.
 The test period was previously seen; dates remain provisional and readings
 uncorrected.
+
+## December 15 review fixes and verification
+
+We reran the study on macOS with Python 3.14.7 in a fresh copy containing the
+packaged data and no prior outputs. All 11 data hashes matched. The loader
+produced 12,430 valid hourly pairs and 350 eligible daily pairs.
+
+| Check | Result |
+|---|---|
+| Notebook | All 20 code cells ran in 325.3 seconds, including fresh training for the pooled validation run. |
+| Shared-feature forest | Validation MAE/RMSE matched the README at both horizons, with 1,458 paired cases per horizon. |
+| Default tests | 365 passed, 2 skipped for missing historical EPA data, and 5 optional tests deselected. Joblib emitted one CPU detection warning. |
+| Optional neural tests | All 5 passed when run separately. |
+| Frozen hourly and next-day test | The regenerated score and event tables matched the saved tables within `1e-12`. All six pooled figures matched pixel for pixel. |
+| Historical queue | All 96 replay predictions matched batch predictions in each of validation and test. |
+| Windows portability | Regression tests checked POSIX paths, reordered manifests and Windows-style selection paths. A checkout with Git line-ending conversion preserved checksummed bytes. The Windows CI job is configured and awaits an actual Windows run. |
 
 ## Demo order
 
@@ -55,7 +81,6 @@ Commit evidence: Christina’s c511a7f committed the 43 particulate tests.
 
 Shengyong still needs to confirm the contribution handoff.
 Christina still needs to film and edit the Youtube video, as well as create and display the live demonstration. 
-Christin must add the other actual GitHub commit hashes for the AQI, reference, feature/baseline, notebook, documentation, and map work from the repository’s commit history.
 Video review and the Unlisted link are pending. The repository was private on
 December 11; data permissions and final public access still need confirmation.
 I will check the final version before submitting the repository URL to Canvas.

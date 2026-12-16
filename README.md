@@ -185,7 +185,7 @@ Our detailed implementation-based mapping is in [docs/requirement_mapping.md](do
 
 **Code Quality and Style:**  **Our main program** `main.ipynb` imports organized supporting `.py` modules. Our project separates loading, measurement classes, features, baselines, forecasting, AQI, and evaluation. We've included descriptive names, docstrings, headers, and comments that explain important data and time-alignment decisions.
 
-**Documentation and Presentation:** This README.md supplies our project title, project description, structure, dependencies, setup and execution instructions, requirement evidence, member information, and video section. Our `docs/` folder provides more detailed provenance, interfaces, results, and limitations. Our Project Video section below contains the accessible Unlisted link for the pitch, filming, editing, and live demonstration.
+**Documentation and Presentation:** This README.md supplies our project title, project description, structure, dependencies, setup and execution instructions, requirement evidence, member information, and video section. Our `docs/` folder provides more detailed provenance, interfaces, results, and limitations. The Project Video section below tracks the Unlisted link for Christina Bennett's pitch and live demonstration.
 
 ## Step-by-Step Instructions To Run The Program on Mac or Windows
 
@@ -219,11 +219,22 @@ Start in the **repository root**, the folder containing `main.ipynb` and `requir
 
 The Windows installation section above documents the commands a Windows user should run, both Christina Bennett & Shengyong Zhang use Mac systems.
 
-### Outputs and Verified Mac & Windows run. 
+### Notebook outputs
 
-Our loader writes cleaned hourly and daily tables to `outputs/prepared_data/`. Our notebook writes the shared-feature comparison to `outputs/feature_baseline_notebook/` and pooled validation scores and figures to `outputs/week3_compact_validation/`. Our AQI/reference workflow exports daily comparison records and agreement summaries. Please seee the output messages from each command for exact locations and [reproduction instructions](docs/reproduction.md#packaged-data-check).
+Our loader writes cleaned hourly and daily tables to `outputs/prepared_data/`. Our notebook writes the shared-feature comparison to `outputs/feature_baseline_notebook/` and pooled validation scores and figures to `outputs/week3_compact_validation/`. The first run trains the three pooled models locally and takes several minutes. The notebook compares 96 forecasts from the historical queue with batch predictions and saves them to `outputs/week3_compact_replay.csv`. Our AQI/reference workflow exports daily comparison records and agreement summaries. The last notebook section displays the saved hourly test scores and the saved next-day validation and test scores.
 
-Our restored combined notebook and default dependencies passed a clean Mac run. Fixed-setting hourly and next-day results were reproduced. We have listed test outcomes, contributions, demo order and remaining handoff items  in [final verification](docs/final_verification.md).
+We have listed test outcomes, contributions, demo order and remaining handoff items in [final verification](docs/final_verification.md).
+
+### Regenerate Week 3 test results
+
+After Step 8 finishes, freeze the pooled validation run and reuse its fitted models for November–December test inference. Run the same commands in the activated Mac or Windows environment.
+
+```text
+python code/run_study.py freeze outputs/week3_compact_validation --output outputs/week3_compact_selection.json
+python code/run_study.py --split test --selection outputs/week3_compact_selection.json --output outputs/week3_compact_test
+```
+
+Use a fresh selection file and test output directory for a new run. The steps for regenerating the next-day scores are in [Week 3 reproduction](docs/reproduction.md#regenerate-the-test-and-next-day-results).
 
 ## Group Member Names, Emails, and Stevens ID's
 
@@ -247,4 +258,4 @@ Our restored combined notebook and default dependencies passed a clean Mac run. 
 
 ## Project Video — YouTube Unlisted Link
 
-**Unlisted YouTube URL:** [ Christina Bennett will Insert the final accessible video link after upload]
+Christina Bennett will add the Unlisted YouTube link after upload. The link is pending.

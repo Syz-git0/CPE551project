@@ -209,7 +209,8 @@ def test_notebook_workflow_defaults_to_validation_without_freeze_or_test(data, t
         summarize(records, 12).to_csv(folder / "scores.csv", index=False)
         pd.DataFrame({"example": [1]}).to_csv(folder / "event_summary.csv", index=False)
         (folder / "configuration.json").write_text(json.dumps({"split": "validation", "sensor_id": "147831",
-            "models": ["ridge", "forest", "tree"], "experiment_hashes": experiment_hashes()}))
+            "models": ["ridge", "forest", "tree"], "experiment_hashes": experiment_hashes(),
+            "packages": workflow._model_package_versions()}))
         (folder / "status.json").write_text('{"status": "success"}')
 
     monkeypatch.setattr(workflow.subprocess, "run", run_validation)
@@ -226,17 +227,20 @@ def test_notebook_workflow_defaults_to_validation_without_freeze_or_test(data, t
 
 
 def test_local_freeze_and_test_gate_use_all_three_checkpoints(tmp_path, monkeypatch):
-    """Tie a selection to all three fitted local checkpoints."""
+    """Tie a selection to portable checkpoint paths and installed packages."""
     import airquality.study as artifacts
     monkeypatch.setattr(artifacts, "PROJECT_ROOT", tmp_path)
-    monkeypatch.setattr(artifacts, "experiment_hashes", lambda: {"model": "original"})
+    monkeypatch.setattr(artifacts, "experiment_hashes", lambda: {"code/model.py": "original"})
+    packages = {"scipy": "1.0", "joblib": "2.0"}
+    monkeypatch.setattr(artifacts, "_model_package_versions", lambda: packages)
     monkeypatch.setattr("sys.argv", ["run_study.py"])
     args = parse_args()
-    folder = tmp_path / "validation"
-    folder.mkdir()
+    folder = tmp_path / "outputs/validation"
+    folder.mkdir(parents=True)
     config = {name: str(value) if hasattr(value, "__fspath__") else value
               for name, value in vars(args).items()}
-    config["experiment_hashes"] = artifacts.experiment_hashes()
+    config["experiment_hashes"] = {"code\\model.py": "original"}
+    config["packages"] = packages.copy()
     (folder / "configuration.json").write_text(json.dumps(config))
     (folder / "status.json").write_text('{"status": "success"}')
     rows = [{"model_name": model, "horizon_hours": horizon, "paired_count": 10,
@@ -250,12 +254,31 @@ def test_local_freeze_and_test_gate_use_all_three_checkpoints(tmp_path, monkeypa
     path = tmp_path / "selection.json"
     frozen = artifacts.freeze_selection(folder, path)
     assert frozen["selected_model"] == "ridge_neighbors"
-    assert len(frozen["checkpoint_hashes"]) == 3
+    assert frozen["experiment_hashes"] == {"code/model.py": "original"}
+    assert frozen["validation_folder"] == "outputs/validation"
+    assert set(frozen["checkpoint_hashes"]) == {
+        f"outputs/validation/{name}.joblib" for name in ("ridge", "forest", "tree")
+    }
+    assert frozen["packages"] == packages
     assert "previously evaluated" in frozen["prior_holdout_exposure"]
     args.selection = path
     assert artifacts.validate_frozen_selection(args) == json.loads(json.dumps(frozen))
     with pytest.raises(FileExistsError):
         artifacts.freeze_selection(folder, path)
+
+    windows_selection = {**frozen, "validation_folder": "outputs\\validation"}
+    for field in ("experiment_hashes", "checkpoint_hashes"):
+        windows_selection[field] = {name.replace("/", "\\"): digest for name, digest in frozen[field].items()}
+    path.write_text(json.dumps(windows_selection))
+    assert artifacts.validate_frozen_selection(args)["validation_folder"] == "outputs/validation"
+
+    packages["scipy"] = "1.1"
+    with pytest.raises(ValueError, match="package versions changed after selection"):
+        artifacts.validate_frozen_selection(args)
+    with pytest.raises(ValueError, match="package versions changed since validation"):
+        artifacts.freeze_selection(folder, tmp_path / "new_selection.json")
+    packages["scipy"] = "1.0"
+
     args.forest_trees += 1
     with pytest.raises(ValueError, match="forest_trees"):
         artifacts.validate_frozen_selection(args)

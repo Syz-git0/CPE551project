@@ -1,0 +1,6 @@
+# These text files participate in byte-for-byte checksums on Mac and Windows.
+/code/airquality/*.py text eol=lf
+/code/run_study.py text eol=lf
+/requirements.txt text eol=lf
+/data/PurpleAirSF-1H/IDs.json text eol=lf
+/data/PurpleAirSF-1H/sensor_loc.csv text eol=lf

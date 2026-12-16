@@ -135,6 +135,14 @@ def test_source_aqi_survives_missing_partner():
     assert not records.loc[day, "agreement_eligible"]
 
 
+def test_no_eligible_daily_pairs_reports_coverage_error(tmp_path):
+    """Explain why agreement cannot be calculated with incomplete days."""
+    validator = example_validator()
+    validator.test_records["purpleair_valid_hours"] = 23
+    with pytest.raises(ValueError, match="No eligible daily PurpleAir/EPA pairs"):
+        export_reference_agreement(validator, tmp_path)
+
+
 def test_aqi_boundaries_and_invalid_inputs():
     from airquality.aqi import (
         calculate_window_average,

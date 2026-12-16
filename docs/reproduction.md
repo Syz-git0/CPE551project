@@ -23,7 +23,8 @@ python code/run_study.py notebook
 
 Study output directories must be new. Keep failed-run logs and use a new
 `--output` to retry. `--quick` is an integration check and cannot be frozen.
-On Windows, use `.venv\Scripts\python.exe`; Windows reproduction is unverified.
+On Windows, use `.venv\Scripts\python.exe` or activate the project environment
+as shown in the README.
 `requirements.txt` is the only install file; it also lists optional neural packages.
 
 `airquality.models` contains the three local forecasters. `airquality.study`
@@ -37,9 +38,13 @@ hourly study used `outputs/week3_local_*`. Its frozen record contains the code
 and model hashes from that run.
 
 The notebook trains the models if needed. Before reusing a validation run, it
-checks the code and data hashes. It compares 96 queue predictions with the batch
-results using 25 hours of history. The last cell reads the saved hourly and
-next-day test scores from `docs/results/week3/`.
+checks the code and data hashes and installed model package versions. Move an
+outdated `outputs/week3_compact_validation/` folder aside before rerunning the
+notebook. It compares 96 queue predictions with the batch results using 25
+hours of history. The last cell reads the saved hourly test and next-day
+validation and test scores from `docs/results/week3/`.
+
+## Regenerate the test and next-day results
 
 Freeze validation before an explicitly requested test run. Test inference reuses
 the fitted models without refitting:
@@ -49,11 +54,30 @@ python code/run_study.py freeze outputs/week3_compact_validation --output output
 python code/run_study.py --split test --selection outputs/week3_compact_selection.json --output outputs/week3_compact_test
 ```
 
-The frozen record checks settings, code, data, dependencies, scores and fitted
-artifacts. Annotation-only hash updates retain the original hashes and an AST
-equivalence record in `annotation_update`. Changed inputs require a new validation run and selection path.
-`run_week3_workflow(..., include_test=True)` also enables the test and next-day
-stage. Custom settings must match between validation and test commands.
+The frozen record checks settings, code, data, scores and fitted artifacts. It
+also checks the installed NumPy, pandas, scikit-learn, SciPy, joblib and
+threadpoolctl versions against the validation environment. Annotation-only hash
+updates retain the original hashes and an AST equivalence record in
+`annotation_update`. Changed inputs require a new validation run and selection
+path. Custom settings must match between validation and test commands.
+
+To regenerate the next-day study after the commands above, open `python` in the
+activated environment from the project root and run these lines. The workflow
+reuses the fitted hourly checkpoints, checks the test replay, and writes the
+new next-day scores under `outputs/week3_compact_next_day/`.
+
+```python
+from pathlib import Path
+import sys
+
+project_root = Path.cwd()
+sys.path.insert(0, str(project_root / "code"))
+from main import load_project_data
+from airquality.study import run_week3_workflow
+
+purpleair, _, _ = load_project_data(project_root / "data")
+results = run_week3_workflow(purpleair, project_root, include_test=True)
+```
 
 ## Packaged-data check
 
